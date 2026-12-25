@@ -1,12 +1,12 @@
 // Общий мир «Ночного Ташкента». Один Durable Object = один город.
 // Игроки присылают своё положение, сервер проверяет его и пересылает остальным.
-// Ничего не записывается: ни ники, ни маршруты, ни голос.
+// Голос и чат получают все в городе. Ничего не записывается: ни ники, ни маршруты, ни разговоры.
 import { DurableObject } from "cloudflare:workers";
 
 const MAX_PLAYERS = 32;          // верхняя граница; рассчитано на 10
 const AFK_MS = 10 * 60 * 1000;   // убрать стоящего без движения
 const LOST_MS = 150 * 1000;      // связь пропала, а сокет не закрылся
-const VOICE_M = 60;              // голос слышно не дальше, чем за столько метров
+const CHAT_MAX = 200;            // длина сообщения в чате
 const STATE_BYTES = 29, VOICE_BYTES = 962;
 const COLORS = ["#ff4d4d", "#ff9a2e", "#ffe23d", "#6fdc4a", "#1fd1a5", "#35c8ff", "#4f7dff", "#a66bff", "#ff6fcb", "#f4f4f4", "#c08850"];
 
@@ -29,10 +29,8 @@ export default {
   }
 };
 
-const cleanName = v => {
-  const s = Array.from(String(v ?? "").normalize("NFC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/g, " ").trim()).slice(0, 16).join("").trim();
-  return s || "Гость";
-};
+const clean = (v, n) => Array.from(String(v ?? "").normalize("NFC").replace(/\s+/g, " ").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, "").trim()).slice(0, n).join("").trim();
+const cleanName = v => clean(v, 16) || "Гость";
 
 export class World extends DurableObject {
   constructor(ctx, env) {
@@ -93,9 +91,10 @@ export class World extends DurableObject {
   webSocketMessage(ws, data) {
     const now = Date.now();
     if (typeof data === "string") {
-      if (data.length > 600) return ws.close(1009, "too big");
+      if (data.length > 1200) return ws.close(1009, "too big");
       let m; try { m = JSON.parse(data) } catch { return }
       if (m?.t === "j") this.join(ws, m);
+      else if (m?.t === "c") this.chat(ws, m, now);
       return;
     }
     const p = this.people.get(ws);
@@ -112,10 +111,23 @@ export class World extends DurableObject {
       p.state = b;
       this.tell(b, ws);
       if (Math.abs(v.getInt16(24, true)) < 40 || now - p.saved > 5000) this.save(ws, p);
-    } else if (b[0] === 2 && b.length === VOICE_BYTES && p.x != null) {
+    } else if (b[0] === 2 && b.length === VOICE_BYTES) {
       b[1] = p.id;
-      for (const [s, o] of this.people) if (s !== ws && o.x != null && Math.hypot(o.x - p.x, o.y - p.y) < VOICE_M) try { s.send(b) } catch {}
+      p.moved = now;             // кто говорит, тот не отошёл от компьютера
+      this.tell(b, ws);
     }
+  }
+
+  chat(ws, m, now) {
+    const p = this.people.get(ws);
+    if (!p) return;
+    p.seen = now;
+    // Пять сообщений подряд, дальше одно в две секунды.
+    p.words = Math.min(5, (p.words ?? 5) + (now - (p.wordsAt || now)) / 2000); p.wordsAt = now;
+    const text = clean(m.m, CHAT_MAX);
+    if (!text || p.words < 1) return;
+    p.words--; p.moved = now;
+    this.tell(JSON.stringify({ t: "c", id: p.id, m: text }));
   }
 
   drop(ws) {

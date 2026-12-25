@@ -1,4 +1,4 @@
-// Общий мир: соединение с сервером, чужие машины, ники, карта, звуки и голос.
+// Общий мир: соединение с сервером, чужие машины, ники, карта, сигнал, голос и чат.
 // Подключается к игре через window.NET32. Без адреса сервера игра остаётся одиночной.
 window.NET32=(()=>{
 const {sin,cos,abs,min,max,hypot,atan2,PI,round,random}=Math;
@@ -8,11 +8,29 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const raw=String(window.TASHKENT_SERVER||'').trim().replace(/\/+$/,'').replace(/\/(play|online)$/,'');
 const base=raw&&(/^(https?|wss?):\/\//i.test(raw)?raw.replace(/^ws/i,'http'):'https://'+raw);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const ICON={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11.5a7 7 0 0 0 14 0M12 18.5V22',horn:'M3 10v4h4l7 5V5L7 10ZM17.5 9a4.5 4.5 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11',beam:'M13 5c5 0 8 3 8 7s-3 7-8 7c-1.5-4-1.5-10 0-14ZM9 7H3M8 12H2M9 17H3',left:'M11 5 4 12l7 7v-4h9V9h-9Z',right:'m13 5 7 7-7 7v-4H4V9h9Z',ear:'M4 10v4h3l5 4V6L7 10ZM16 9a4 4 0 0 1 0 6',deaf:'M4 10v4h3l5 4V6L7 10ZM16 9.5l5 5m0-5-5 5'};
+const ICON={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11.5a7 7 0 0 0 14 0M12 18.5V22',horn:'M3 10v4h4l7 5V5L7 10ZM17.5 9a4.5 4.5 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11',beam:'M13 5c5 0 8 3 8 7s-3 7-8 7c-1.5-4-1.5-10 0-14ZM9 7H3M8 12H2M9 17H3',left:'M11 5 4 12l7 7v-4h9V9h-9Z',right:'m13 5 7 7-7 7v-4H4V9h9Z',ear:'M4 10v4h3l5 4V6L7 10ZM16 9a4 4 0 0 1 0 6',pin:'M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0C18.500 15.300 12 21 12 21ZM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',chat:'M4 5h16v11H11l-5 4v-4H4Z',deaf:'M4 10v4h3l5 4V6L7 10ZM16 9.5l5 5m0-5-5 5'};
+// Язык берётся из самой игры: русский, английский или узбекский.
+const WORDS={
+ 'Ник':['Name','Nik'],'Любое имя':['Any name','Istalgan ism'],'Гость':['Guest','Mehmon'],
+ 'Подключаюсь…':['Connecting…','Ulanmoqda…'],'Неверный адрес сервера':['Wrong server address','Server manzili noto‘g‘ri'],
+ 'Вы вышли: 10 минут без движения. Поезжайте, чтобы вернуться':['You left after 10 idle minutes. Drive to come back','10 daqiqa joyingizdan qo‘zg‘almadingiz. Qaytish uchun yuring'],
+ 'Игра открыта в другой вкладке':['The game is open in another tab','O‘yin boshqa oynada ochiq'],'Мир заполнен, жду место':['The city is full, waiting for a place','Shahar to‘la, joy kutilmoqda'],
+ 'Нет связи с миром. Езда продолжается':['No connection. You can keep driving','Aloqa yo‘q. Yurishda davom etishingiz mumkin'],'Связь прервалась, подключаюсь снова':['Connection lost, reconnecting','Aloqa uzildi, qayta ulanmoqda'],
+ 'Общий мир':['Online','Onlayn'],'В городе':['In the city','Shaharda'],'Кто в городе':['Who is in the city','Shaharda kimlar bor'],'въехал в город':['joined the city','shaharga kirdi'],'уехал из города':['left the city','shahardan ketdi'],
+ 'вы':['you','siz'],'пауза':['paused','pauza'],'м':['m','m'],'км':['km','km'],'Нет соединения':['Not connected','Aloqa yo‘q'],'Вкл.':['On','Yoniq'],
+ 'Слышать голос':['Unmute','Ovozini yoqish'],'Заглушить голос':['Mute','Ovozini o‘chirish'],'Голоса включены':['Voices on','Ovozlar yoniq'],'Голоса выключены':['Voices off','Ovozlar o‘chiq'],
+ 'Голос':['Voice','Ovoz'],'Чат':['Chat','Chat'],'Enter — написать в чат':['Enter — write to chat','Enter — chatga yozish'],'Написать в чат':['Write to chat','Chatga yozish'],
+ 'Телепортироваться к игроку':['Teleport to the player','O‘yinchi yoniga teleport'],'Рядом с игроком нет свободного места на дороге':['No free road next to the player','O‘yinchi yonida bo‘sh yo‘l yo‘q'],
+ 'Сообщение не отправлено. Подождите пару секунд':['Message not sent. Wait a few seconds','Xabar yuborilmadi. Bir necha soniya kuting'],'Сигнал':['Horn','Signal'],'Дальний свет':['High beam','Uzoq chiroq'],'Левый поворотник':['Left signal','Chap burilish chirog‘i'],'Правый поворотник':['Right signal','O‘ng burilish chirog‘i'],
+ 'Голос: удерживайте T или нажмите, чтобы оставить микрофон включённым':['Voice: hold T, or click to keep the microphone on','Ovoz: T ni bosib turing yoki mikrofonni yoqib qo‘yish uchun bosing'],
+ 'Микрофон доступен только на сайте https':['The microphone only works on an https site','Mikrofon faqat https saytda ishlaydi'],'Нет доступа к микрофону. Разрешите его в настройках браузера':['No microphone access. Allow it in the browser settings','Mikrofonga ruxsat yo‘q. Brauzer sozlamalarida ruxsat bering'],
+ 'Микрофон не найден':['No microphone found','Mikrofon topilmadi'],'Сначала подключитесь к общему миру':['Connect to the city first','Avval onlaynga ulaning'],
+ 'одиночная игра':['single player','yakka o‘yin'],'город пока пуст':['the city is empty','shahar hozircha bo‘sh'],'сервер недоступен':['server unavailable','server ishlamayapti'],'онлайн':['online','onlayn']};
+const lang=()=>document.documentElement.lang.slice(0,2),tr=s=>{const l=lang();return l==='en'?WORDS[s]?.[0]??s:l==='uz'?WORDS[s]?.[1]??s:s};
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
 const F={brake:1,left:2,right:4,beam:8,horn:16,pause:32,back:128};
 
-const others=new Map(),api={others:0,quiet:false,stall:1300};
+const others=new Map(),api={others:0,stall:1300};
 let ws=null,me=null,want=false,tries=0,retryAt=0,joinedAt=0,away=null,lastHeard=0,sid=Array.from({length:4},()=>random().toString(36).slice(2,10)).join('');
 let car=null,lastDraw=0,lastTick=0,lastSent=0,sentKey='',protectUntil=0,jump=null,stage='menu',view=0;
 let horn=false,beam=false,blink=0,blinkYaw=0,blinkMoved=0;
@@ -33,17 +51,18 @@ function connect(){
   retryAt=now()+wait;status(e.code===4001?'Мир заполнен, жду место':tries>2?'Нет связи с миром. Езда продолжается':'Связь прервалась, подключаюсь снова',tries>2?'bad':'wait')};
 }
 function leave(){want=false;away=null;const s=ws;ws=null;if(s)try{s.close(1000)}catch{}clear();me=null;stopTalk();voice.close()}
-function clear(){for(const r of others.values())drop(r);others.clear();api.others=0;me&&(me.id=0);list()}
+function clear(){for(const r of others.values())drop(r);others.clear();rows.clear();api.others=0;me&&(me.id=0);list()}
 function text(t){
  if(t==='q')return;let m;try{m=JSON.parse(t)}catch{return}
  if(m.t==='w'){me={id:m.me.id,n:m.me.n,c:m.me.c};tries=0;joinedAt=now();protectUntil=now()+5000;sentKey='';
-  for(const r of others.values())drop(r);others.clear();m.all.forEach(add);status('','ok');list()}
- else if(m.t==='+'){const had=others.has(m.p.id);add(m.p);if(!had&&!m.back)say(m.p.n,m.p.c,'в городе');list()}
- else if(m.t==='-'){const r=others.get(m.id);if(r){others.delete(m.id);drop(r);say(r.n,r.c,'уехал из города');api.others=others.size;list()}}
+  for(const r of others.values())drop(r);others.clear();rows.clear();m.all.forEach(add);status('','ok');list()}
+ else if(m.t==='+'){const had=others.has(m.p.id);add(m.p);if(!had&&!m.back)say(m.p.n,m.p.c,'въехал в город');list()}
+ else if(m.t==='c'){const mine=m.id===me?.id,r=mine?me:others.get(m.id);if(mine)clearTimeout(waiting);if(r)say(r.n,r.c,null,String(m.m).slice(0,400))}
+ else if(m.t==='-'){const r=others.get(m.id);if(r){others.delete(m.id);rows.delete(m.id);drop(r);say(r.n,r.c,'уехал из города');api.others=others.size;list()}}
 }
 function add(p){
  if(p.id===me?.id)return;let r=others.get(p.id);
- if(!r)others.set(p.id,r={id:p.id,buf:[],off:null,jit:20,at:now(),muted:false,ghost:true,budget:3.2,apart:0,wheel:0,flags:0,rpm:0,talk:0});
+ if(!r)others.set(p.id,r={id:p.id,buf:[],off:null,jit:20,at:now(),muted:false,ghost:true,budget:3.2,apart:0,wheel:0,flags:0,talk:0});
  r.n=String(p.n).slice(0,32);r.c=/^#[0-9a-f]{6}$/i.test(p.c)?p.c:'#ffffff';r.rgb=parseInt(r.c.slice(1),16);api.others=others.size;return r}
 function drop(r){r.label?.kill();r.label=null;r.snd?.kill();r.snd=null;voice.forget(r.id)}
 
@@ -53,7 +72,7 @@ function packet(b){
  if(type===2){r.talk=now()+330;if(!r.muted&&!voice.deaf)voice.play(r.id,new Uint8Array(b,2));return}
  if(type!==1||b.byteLength!==29)return;
  const t=v.getUint32(2,true),s={t,x:v.getFloat32(6,true),y:v.getFloat32(10,true),z:v.getFloat32(14,true),a:v.getInt16(18,true)/1e4,p:v.getInt16(20,true)/1e4,r:v.getInt16(22,true)/1e4,u:v.getInt16(24,true)/100,d:v.getInt8(26)/100};
- r.flags=v.getUint8(27);r.rpm=v.getUint8(28)*30;
+ r.flags=v.getUint8(27);
  // Разница часов: берём самые быстрые пакеты, медленно отпуская оценку.
  const o=now()-t,last=r.buf.at(-1);
  if(r.off==null||abs(o-r.off)>4000){r.off=o;r.buf.length=0}
@@ -84,17 +103,16 @@ function send(st,paused){
  if(!ws||ws.readyState!==1||!me?.id||!st)return;
  const t=now(),u=st.u||0;
  let f=(st.brake>.05?F.brake:0)|(blink<0?F.left:blink>0?F.right:0)|(beam?F.beam:0)|(horn?F.horn:0)|(paused?F.pause:0)|(u<-.4?F.back:0);
- const moving=!paused&&(abs(u)>.04||abs(st.v||0)>.04),key=f+'|'+(moving?'':round(st.x*50)+','+round(st.s*50)+','+round(st.body*200)+','+round((st.delta||0)*20)+','+(st.rpm>1100?1:0));
+ const moving=!paused&&(abs(u)>.04||abs(st.v||0)>.04),key=f+'|'+(moving?'':round(st.x*50)+','+round(st.s*50)+','+round(st.body*200)+','+round((st.delta||0)*20));
  if(t-lastSent<(moving?97:key===sentKey?1e9:97))return;
  lastSent=t;sentKey=key;
  out.setUint8(0,1);out.setUint32(2,t>>>0,true);out.setFloat32(6,st.x,true);out.setFloat32(10,st.s,true);out.setFloat32(14,st.roadY||0,true);
  out.setInt16(18,wrap(st.body)*1e4,true);out.setInt16(20,clamp((st.roadPitch||0)+(st.bodyPitch||0)*.44,-1,1)*1e4,true);out.setInt16(22,clamp((st.roadRoll||0)+(st.bodyRoll||0)*.52,-1,1)*1e4,true);
- out.setInt16(24,clamp(paused?0:u,-90,90)*100,true);out.setInt8(26,clamp(st.delta||0,-1.2,1.2)*100);out.setUint8(27,f);out.setUint8(28,clamp((st.rpm||0)/30,0,255));
+ out.setInt16(24,clamp(paused?0:u,-90,90)*100,true);out.setInt8(26,clamp(st.delta||0,-1.2,1.2)*100);out.setUint8(27,f);
  ws.send(out.buffer)}
 
 // ───────── Лёгкий толчок. Каждый игрок двигает только свою машину.
 api.push=(c,dt)=>{
- if(api.quiet)return;
  lastTick=now();car=c;
  if(jump&&hypot(c.x-jump[0],c.s-jump[1])>30)protectUntil=now()+5000;jump=[c.x,c.s];
  if(away&&hypot(c.x-away.x,c.s-away.y)>1){away=null;want=true;retryAt=0}
@@ -117,6 +135,10 @@ api.push=(c,dt)=>{
   if(close<0&&r.budget>0){const k=min(-close*.52,r.budget,34*dt+.35);r.budget-=k;c.u+=k*f;c.v+=k*g;c.yawRate*=.93;if(-close>1.2&&t>(r.thud||0)){r.thud=t+700;audio.thud(min(1,-close/9))}}
   const m=min(deep*.5,2.4*dt);c.x+=nx*m;c.s+=ny*m;
  }};
+
+// Свои огни: их читают фары, приборная панель и сама машина. Обе стрелки мигают в одном ритме.
+const lit=()=>now()%760<410;
+api.signals={get beam(){return beam},get left(){return blink<0&&lit()},get right(){return blink>0&&lit()}};
 
 // ───────── Рисование
 let G=null;
@@ -157,12 +179,11 @@ function makeLabel(r){
    tex.needsUpdate=true}};
  return L}
 
-api.draw=(st,wc,mode,exporting)=>{
+api.draw=(st,wc,mode)=>{
  if(!G)return;
  const t=now();G.n=0;
  if(!window.isReady)return;
- if(exporting||api.quiet){G.cars.begin();G.cars.finish();G.glow.visible=false;for(const r of others.values())if(r.label)r.label.m.visible=false;return}
- if(st.titleShot){if(stage!=='menu'){stage='menu';leave();setBlink(0)}G.cars.begin();G.cars.finish();G.glow.visible=false;return}
+ if(st.titleShot){if(stage!=='menu'){stage='menu';leave();beam=horn=false;setBlink(0)}G.cars.begin();G.cars.finish();G.glow.visible=false;return}
  if(stage!=='drive'){stage='drive';jump=null;if(base){want=true;tries=0;retryAt=0;ask.value=nick();store.set(NAME_KEY,ask.value);status('Подключаюсь…','wait')}}
  const dt=clamp((t-lastDraw)/1000,0,.1);lastDraw=t;car=st;view=mode;
  if(want&&!ws&&t>=retryAt)connect();
@@ -179,14 +200,15 @@ api.draw=(st,wc,mode,exporting)=>{
   else if(r.label)r.label.m.visible=false;
  }
  if(mode===1||mode===2)lamps({x:st.x,y:st.s,z:st.roadY||0,a:st.body,p:st.roadPitch||0},blink<0?F.left:blink>0?F.right:0,wc,t,true);
+ // Снаружи приборной панели не видно, поэтому те же лампочки показаны рядом со скоростью.
+ const S=api.signals,out3=mode>0;[S.left,S.beam,S.right].forEach((on,i)=>tell.children[i].classList.toggle('lit32',on));tell.hidden=!out3||!blink&&!beam;
  G.cars.finish();G.spin.needsUpdate=true;G.glow.visible=G.n>0;G.glow.geometry.instanceCount=G.n;G.at.needsUpdate=G.tint.needsUpdate=true;
  send(st,false);audio.update(st,t);
 };
-api.paint=(st,mode)=>me?.id&&(mode===1||mode===2)&&!api.quiet?parseInt(me.c.slice(1),16):0x536883;
+api.paint=mode=>me?.id&&(mode===1||mode===2)?parseInt(me.c.slice(1),16):0x536883;
 
 // ───────── Точки на карте
 api.map=(q,px,py,heading,wide,W,H,st,S)=>{
- if(api.quiet)return;
  const dots=[];for(const r of others.values()){const o=r.now||r.buf.at(-1);if(o)dots.push([r,o])}
  const taken=[],R=wide?12:9,spots=[];
  for(const [r,o]of dots){
@@ -202,7 +224,7 @@ api.map=(q,px,py,heading,wide,W,H,st,S)=>{
   q.restore()}
 };
 
-// ───────── Звуки машин
+// ───────── Звуки: свой и чужой сигнал, глухой стук при касании. Моторы других игроков не звучат.
 const audio=(()=>{
  let ac=null,master=null,mine=null,noise=null;
  const silent=()=>document.getElementById('motor')?.getAttribute('aria-pressed')==='false';
@@ -212,32 +234,29 @@ const audio=(()=>{
  const node=(type,set)=>{const n=ac['create'+type]();for(const k in set)if(n[k] instanceof AudioParam)n[k].value=set[k];else n[k]=set[k];return n};
  function hornNode(to){const g=node('Gain',{gain:0}),f=node('BiquadFilter',{type:'lowpass',frequency:2300,Q:.8}),o=[405,508].map(h=>node('Oscillator',{type:'sawtooth',frequency:h}));for(const x of o){x.connect(f);x.start()}f.connect(g);g.connect(to);return {g,stop(){o.forEach(x=>x.stop());g.disconnect()}}}
  function build(){
-  const pan=ac.createStereoPanner?node('StereoPanner',{}):node('Gain',{}),far=node('BiquadFilter',{type:'lowpass',frequency:2500}),eng=node('Gain',{gain:0});
-  far.connect(pan);pan.connect(master);
-  const tone=node('BiquadFilter',{type:'lowpass',frequency:420,Q:1.1}),a=node('Oscillator',{type:'sawtooth',frequency:45}),b=node('Oscillator',{type:'triangle',frequency:22});
-  a.connect(tone);b.connect(tone);tone.connect(eng);eng.connect(far);a.start();b.start();const h=hornNode(far);
-  return {pan,far,eng,tone,a,b,h,kill(){a.stop();b.stop();h.stop();pan.disconnect()}}}
+  const pan=ac.createStereoPanner?node('StereoPanner',{}):node('Gain',{}),far=node('BiquadFilter',{type:'lowpass',frequency:2500});
+  far.connect(pan);pan.connect(master);const h=hornNode(far);
+  return {pan,far,h,kill(){h.stop();pan.disconnect()}}}
  return {wake,silent,
   update(st,t){
    if(!ac||ac.state!=='running')return;const T0=ac.currentTime,off=silent()||document.hidden,inside=view===0||view===3;
    master.gain.setTargetAtTime(off?0:.75,T0,.05);
    if(horn&&!mine)mine=hornNode(master);if(mine)mine.g.gain.setTargetAtTime(horn?(inside?.13:.2):0,T0,.012);
-   const near=[...others.values()].filter(r=>r.now&&!(r.flags&F.pause)&&r.dist<(r.flags&F.horn?170:75)).sort((a,b)=>a.dist-b.dist).slice(0,5);
    for(const r of others.values()){
-    if(!near.includes(r)){if(r.snd){r.snd.kill();r.snd=null}continue}
-    const s=r.snd||(r.snd=build()),o=r.now,d=r.dist,rel=atan2(o.x-st.x,o.y-st.s)-st.body,hz=max(750,r.rpm)/60*3;
+    const on=r.now&&r.flags&F.horn&&!(r.flags&F.pause)&&r.dist<170;
+    if(on)r.beep=t;else if(!r.snd)continue;
+    else if(!r.now||t-(r.beep||0)>1500){r.snd.kill();r.snd=null;continue}
+    const s=r.snd||(r.snd=build()),d=r.dist,rel=atan2(r.now.x-st.x,r.now.y-st.s)-st.body;
     s.pan.pan?.setTargetAtTime(clamp(sin(rel)*min(1,d/6),-.85,.85),T0,.06);
-    s.a.frequency.setTargetAtTime(hz,T0,.05);s.b.frequency.setTargetAtTime(hz/2,T0,.05);s.tone.frequency.setTargetAtTime(230+hz*3.2,T0,.06);
-    const e=(1/(1+(d/7)**1.7))*clamp((75-d)/20,0,1),h=r.flags&F.horn?.62/(1+(d/22)**1.4):0;
     s.far.frequency.setTargetAtTime((inside?1100:3600)/(1+d/70),T0,.08);
-    s.eng.gain.setTargetAtTime(e*.42,T0,.06);s.h.g.gain.setTargetAtTime(h,T0,.012)}
+    s.h.g.gain.setTargetAtTime(on?.62/(1+(d/22)**1.4):0,T0,.012)}
   },
   thud(k){if(!ac||silent())return;const s=node('BufferSource',{buffer:noise}),f=node('BiquadFilter',{type:'lowpass',frequency:240}),g=node('Gain',{gain:0}),t=ac.currentTime;g.gain.setValueAtTime(.55*k+.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);s.connect(f);f.connect(g);g.connect(master);s.start();s.stop(t+.35)},
   quiet(){if(ac)master.gain.setTargetAtTime(0,ac.currentTime,.05)},
-  stats:()=>({state:ac?.state,near:[...others.values()].filter(r=>r.snd).length,horn:[...others.values()].map(r=>r.snd?.h.g.gain.value||0)})};
+  stats:()=>({state:ac?.state,playing:[...others.values()].filter(r=>r.snd).length,horn:[...others.values()].map(r=>r.snd?.h.g.gain.value||0)})};
 })();
 
-// ───────── Голос рядом: 16 кГц, μ-law, пересылает сервер. Напрямую игроки не соединяются.
+// ───────── Голос на весь город: 16 кГц, μ-law, пересылает сервер. Напрямую игроки не соединяются.
 const voice=(()=>{
  const code=`
 const enc=s=>{s=Math.max(-1,Math.min(1,s))*32124|0;const g=s<0?128:0;if(g)s=-s;s+=132;let e=7;for(let m=16384;e>0&&!(s&m);m>>=1)e--;return ~(g|e<<4|s>>e+3&15)&255};
@@ -246,7 +265,7 @@ registerProcessor('cap32',class extends AudioWorkletProcessor{constructor(){supe
 process(i){const x=i[0][0];if(!x)return true;const st=16000/sampleRate;for(let k=0;k<x.length;k++){this.s+=x[k];this.c++;this.p+=st;if(this.p>=1){this.p-=1;const v=this.s/this.c;this.s=this.c=0;this.e+=v*v;this.b[this.n++]=enc(v);if(this.n===960){this.port.postMessage([this.b.slice(),Math.sqrt(this.e/960)]);this.n=0;this.e=0}}}return true}});
 registerProcessor('play32',class extends AudioWorkletProcessor{constructor(){super();this.r=new Float32Array(16000);this.w=0;this.p=0;this.on=false;this.port.onmessage=e=>{if(this.w-this.p>9600)this.p=this.w-2400;for(const c of e.data)this.r[this.w++%16000]=dec[c]}}
 process(i,o){const a=o[0][0],st=16000/sampleRate;if(!this.on&&this.w-this.p>=1900)this.on=true;for(let k=0;k<a.length;k++){if(!this.on){a[k]=0;continue}const f=Math.floor(this.p);if(f+1>=this.w){this.on=false;this.p=this.w;a[k]=0;continue}const t=this.p-f,u=this.r[f%16000],v=this.r[(f+1)%16000];a[k]=u+(v-u)*t;this.p+=st}return true}});`;
- let ready=null,mic=null,seq=0,hang=0,opening=null;const ears=new Map();
+ let bus=null,ready=null,mic=null,seq=0,hang=0,opening=null;const ears=new Map();
  const V={deaf:store.get(DEAF_KEY)==='off',held:false,open:false,level:0,sent:0,got:0,
   load(){const ac=audio.wake();if(!ac)return Promise.reject(Error('нет звука'));return ready||(ready=ac.audioWorklet?ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'text/javascript'}))).then(()=>ac):Promise.reject(Error('браузер не поддерживает голос')))},
   get live(){return !!mic&&(V.held||V.open)},
@@ -262,11 +281,10 @@ process(i,o){const a=o[0][0],st=16000/sampleRate;if(!this.on&&this.w-this.p>=190
    }catch(e){flash(e?.name==='NotAllowedError'?'Нет доступа к микрофону. Разрешите его в настройках браузера':'Микрофон не найден');return false}finally{opening=null}})()},
   close(){V.held=V.open=false;if(mic){mic.stream.getTracks().forEach(t=>t.stop());mic.src.disconnect();mic=null}for(const id of [...ears.keys()])V.forget(id);buttons()},
   play(id,b){V.got++;let e=ears.get(id);
-   if(!e){ears.set(id,e={wait:true});V.load().then(ac=>{if(ears.get(id)!==e)return;e.n=new AudioWorkletNode(ac,'play32',{numberOfInputs:0,outputChannelCount:[1]});e.g=ac.createGain();e.p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();e.n.connect(e.g);e.g.connect(e.p);e.p.connect(ac.destination);e.ac=ac}).catch(()=>{})}
-   if(!e.n)return;const r=others.get(id);
-   if(r?.now&&car){const d=r.dist??0,rel=atan2(r.now.x-car.x,r.now.y-car.s)-car.body;e.g.gain.setTargetAtTime(document.hidden?0:1.5*clamp((60-d)/46,0,1)**1.4,e.ac.currentTime,.05);e.p.pan?.setTargetAtTime(clamp(sin(rel)*min(1,d/8),-.7,.7),e.ac.currentTime,.05)}
+   if(!e){ears.set(id,e={wait:true});V.load().then(ac=>{if(ears.get(id)!==e)return;e.n=new AudioWorkletNode(ac,'play32',{numberOfInputs:0,outputChannelCount:[1]});if(!bus){bus=ac.createDynamicsCompressor();bus.connect(ac.destination)}e.g=ac.createGain();e.g.gain.value=1.25;e.n.connect(e.g);e.g.connect(bus);e.ac=ac}).catch(()=>{})}
+   if(!e.n)return;e.g.gain.setTargetAtTime(document.hidden?0:1.25,e.ac.currentTime,.05);
    e.n.port.postMessage(b.slice())},
-  forget(id){const e=ears.get(id);if(e){ears.delete(id);e.n?.disconnect();e.p?.disconnect()}}};
+  forget(id){const e=ears.get(id);if(e){ears.delete(id);e.n?.disconnect();e.g?.disconnect()}}};
  return V})();
 async function hold(on){if(!on){voice.held=false;buttons();return}if(stage!=='drive'||!me?.id)return;voice.held=true;buttons();if(!await voice.start())voice.held=false;buttons()}
 async function toggleMic(){if(voice.open){voice.open=false;return buttons()}if(!me?.id)return flash('Сначала подключитесь к общему миру');if(await voice.start())voice.open=true;buttons()}
@@ -274,11 +292,13 @@ function stopTalk(){voice.held=voice.open=false}
 
 // ───────── Интерфейс
 const css=document.createElement('style');css.textContent=`
-#nick32{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 16px;border-radius:12px;background:#131b26e0;border:1px solid #ffffff3d;color:#b7c4d2;font:500 12px system-ui;letter-spacing:0;text-transform:none;white-space:nowrap;z-index:9;box-sizing:border-box}
-#nick32 input{width:168px;height:30px;border:0;outline:0;border-radius:8px;background:#ffffff14;color:#fff;font:600 14px system-ui;padding:0 10px;user-select:text;-webkit-user-select:text}
-#nick32 input:focus{box-shadow:0 0 0 2px #76d8ef}
-#nick32 em{font-style:normal;padding-right:10px;color:#9fe8bf}#nick32 em.off{color:#ffbf9a}
-#net32{position:absolute;left:var(--gutter,22px);top:clamp(58px,10.5vh,92px);z-index:4;width:min(236px,46vw);font:500 13px/1.3 system-ui;letter-spacing:0;text-align:left;color:#fff;pointer-events:none;text-shadow:none}
+#launch32 #nick32{pointer-events:auto;cursor:text;box-sizing:border-box;width:min(386px,90vw);height:44px;margin-top:calc(10px - clamp(20px,5.5vh,70px));display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(120deg,#202934dc,#11151bd9);border:1px solid #ffffff38;border-radius:13px;box-shadow:0 6px 24px #0004;backdrop-filter:blur(15px);color:#bec6cf;font:400 14px system-ui;letter-spacing:0;text-transform:none;white-space:nowrap}
+html.handheld body.north.home #intro #launch32 #nick32{margin-top:calc(8px - clamp(10px,4vh,30px))}
+#nick32:focus-within{border-color:#b1dff2ad}
+#nick32 input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:500 16px system-ui;padding:0 0 0 14px;user-select:text;-webkit-user-select:text}
+#nick32 input::placeholder{color:#8a95a1;font-weight:400}
+#nick32 em{font-style:normal;font-size:13px;color:#9fe8bf}#nick32 em.off{color:#ffbf9a}
+#net32{position:absolute;left:var(--gutter,22px);top:clamp(58px,10.5vh,92px);z-index:4;width:min(264px,46vw);font:500 13px/1.3 system-ui;letter-spacing:0;text-align:left;color:#fff;pointer-events:none;text-shadow:none}
 #net32 button{pointer-events:auto}
 #net32 .bar32{display:flex;gap:6px}
 #net32 .bar32 button{height:32px;min-height:0;padding:0 11px;border-radius:16px;border:1px solid #ffffff30;background:#161f2ad9;font:600 12px system-ui;letter-spacing:0;color:#fff;gap:7px;display:flex;align-items:center}
@@ -290,57 +310,135 @@ const css=document.createElement('style');css.textContent=`
 #net32 li{display:flex;align-items:center;gap:8px;height:29px;padding:0 6px}#net32 li i{width:10px;height:10px;border-radius:50%;flex:none}
 #net32 li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#net32 li small{color:#a9b8c7;font-size:11px;font-variant-numeric:tabular-nums}
 #net32 li button{all:unset;pointer-events:auto;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;color:#c6d3df;border-radius:7px}#net32 li button:hover{background:#ffffff1c}#net32 li button.off32{color:#ff8b7e}
-#net32 .feed32 div{display:flex;align-items:center;gap:7px;margin-top:5px;width:fit-content;max-width:100%;padding:5px 10px;border-radius:11px;background:#131b25c9;font-size:12px;transition:opacity .5s;overflow:hidden;white-space:nowrap}
-#net32 .feed32 b{font-weight:650;overflow:hidden;text-overflow:ellipsis}#net32 .feed32 span{color:#c3cfdb}
+#net32 li .go32{color:#8fdcff;font:600 11px system-ui;font-variant-numeric:tabular-nums;text-align:center}#net32 li .go32:disabled{color:#8d99a5;cursor:default;background:none}
+#net32 .talk32{display:flex;align-items:center;gap:7px;margin-top:6px;width:fit-content;max-width:100%;box-sizing:border-box;padding:5px 11px 5px 8px;border-radius:11px;background:#1d5c3bd9;font-size:12px;font-weight:600}#net32 .talk32[hidden]{display:none}#net32 .talk32 svg{flex:none}#net32 .talk32 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat32{position:absolute;left:var(--gutter,22px);z-index:4;width:min(300px,46vw);display:flex;flex-direction:column;gap:6px;font:500 13px/1.35 system-ui;letter-spacing:0;text-align:left;text-shadow:none;color:#fff;pointer-events:none}#chat32[hidden]{display:none}
+#chat32 .log32{display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow:hidden}
+#chat32 .log32:before{content:'';flex:1}
+#chat32 .log32 div{flex:none;max-width:100%;box-sizing:border-box;padding:5px 10px;border-radius:11px;background:#131b25c9;overflow-wrap:anywhere;transition:opacity .5s}
+#chat32 .log32 i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}#chat32 .log32 b{font-weight:650;margin-right:6px}#chat32 .log32 .news32{font-size:12px;color:#b9c6d2}#chat32 .log32 .news32 b{color:#fff}
+#chat32 .fade32{opacity:0}#chat32 .old32{display:none}
+#chat32.open32 .log32{overflow:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#ffffff44 transparent}#chat32.open32 .log32 div{display:block;opacity:1;background:#131b25f0}
+#chat32 input{pointer-events:auto;box-sizing:border-box;width:100%;height:32px;padding:0 12px;border-radius:11px;border:1px solid #ffffff26;outline:0;background:#131b2599;color:#fff;font:500 13px system-ui;user-select:text;-webkit-user-select:text}#chat32 input::placeholder{color:#a9b6c2}#chat32.open32 input{background:#131b25f2;border-color:#76d8ef}
+#hud:has(.wide) #chat32{display:none}
+.handheld #chat32 input{font-size:16px;height:30px}.handheld #chat32.open32{top:12px;bottom:auto!important;width:min(420px,60vw);z-index:20}.handheld #chat32.open32 .log32{max-height:26vh!important}
 #hud:has(.wide) #net32{display:none}
+#tell32{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:18px;display:flex;gap:9px}.handheld #tell32{display:none}#tell32[hidden]{display:none}#tell32 i{width:24px;height:24px;opacity:.16}#tell32 svg{width:24px;height:24px;position:static;fill:none;stroke:currentColor;stroke-width:2}#tell32 .lit32{opacity:1;color:#4df07e;filter:drop-shadow(0 0 5px #35f06a)}#tell32 .lit32:nth-child(2){color:#6aa8ff;filter:drop-shadow(0 0 5px #3f8cff)}
 #pad32{display:none;position:absolute;z-index:4;right:var(--gutter,14px);top:clamp(54px,15vh,90px);gap:7px;pointer-events:none}
 #pad32 button{pointer-events:auto;touch-action:none;width:42px;height:42px;padding:0;border-radius:50%;background:#161f2ab8;border:1px solid #ffffff38;color:#fff}#pad32 svg{width:19px;height:19px}
 #pad32 button.on32{background:#e3862b}#pad32 button[data-k=mic].on32{background:#d8433d}
 .handheld #pad32{display:flex}.handheld #net32 .mic32{display:none}
-@media(max-height:510px),(max-width:690px){#net32{left:12px;top:50px;font-size:12px;width:190px}#nick32{height:36px}#nick32 input{height:26px;width:128px}#net32 ul{max-height:30vh}}
+@media(max-height:540px){#launch32 #nick32{height:36px}}
+@media(max-height:510px),(max-width:690px){#net32{left:12px;top:50px;font-size:12px;width:190px}#net32 ul{max-height:30vh}#chat32{left:12px;width:200px;font-size:12px}}
+@media(max-width:560px){#pad32{top:46px;gap:5px}#pad32 button{width:40px;height:40px}}
 `;document.head.append(css);
 
-const box=el('label');box.id='nick32';const ask=document.createElement('input');ask.maxLength=16;ask.autocomplete='off';ask.spellcheck=false;ask.placeholder='Любое имя';ask.setAttribute('aria-label','Ник');
-const count=el('em','off','');box.append('Ник',ask,count);ask.value=store.get(NAME_KEY)||'';
-const guest='Гость '+(100+random()*900|0),nick=()=>ask.value.trim().slice(0,16)||guest;
-for(const k of ['keydown','keyup','keypress'])ask.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&(e.key==='Enter'||e.key==='Escape'))ask.blur()});
+const box=el('label');box.id='nick32';const ask=document.createElement('input');ask.maxLength=16;ask.autocomplete='off';ask.spellcheck=false;
+const nickText=el('span'),count=el('em','off','');box.append(nickText,ask,count);ask.value=store.get(NAME_KEY)||'';
+const guest=100+random()*900|0,nick=()=>ask.value.trim().slice(0,16)||tr('Гость')+' '+guest;
+for(const k of ['keydown','keyup','keypress'])ask.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&(e.key==='Enter'||e.key==='Escape')){ask.blur();if(e.key==='Enter')document.getElementById('go32')?.click()}});
 for(const k of ['pointerdown','click','touchend'])box.addEventListener(k,e=>e.stopPropagation());
 ask.onchange=()=>store.set(NAME_KEY,ask.value.trim());
 
 const panel=el('div');panel.id='net32';
-const bar=el('div','bar32'),chip=el('button'),dot=el('i','dot32 wait'),chipText=el('span','','Общий мир'),mic=el('button','mic32'),note=el('div','note32'),people=el('ul'),feed=el('div','feed32');
-chip.type=mic.type='button';chip.title='Кто в городе';chip.append(dot,chipText);mic.innerHTML=svg('mic')+'<span>T</span>';mic.title='Голос: удерживайте T или нажмите, чтобы оставить микрофон включённым';
-bar.append(chip,mic);panel.append(bar,note,people,feed);people.hidden=true;note.hidden=true;
+const bar=el('div','bar32'),chip=el('button'),dot=el('i','dot32 wait'),chipText=el('span'),mic=el('button','mic32'),note=el('div','note32'),people=el('ul'),talkers=el('div','talk32'),chat=el('div'),log=el('div','log32'),line=document.createElement('input');
+chip.type=mic.type='button';chip.append(dot,chipText);mic.innerHTML=svg('mic')+'<span>T</span>';
+bar.append(chip,mic);panel.append(bar,note,talkers,people);chat.id='chat32';chat.append(log,line);line.maxLength=200;line.autocomplete='off';line.enterKeyHint='send';people.hidden=true;note.hidden=true;
 chip.onclick=()=>{people.hidden=!people.hidden;list();chip.blur()};mic.onclick=()=>{toggleMic();mic.blur()};
+const tell=el('div');tell.id='tell32';tell.innerHTML='<i>'+svg('left')+'</i><i>'+svg('beam')+'</i><i>'+svg('right')+'</i>';
 const pad=el('div');pad.id='pad32';const keysPad={};
-for(const [k,title]of [['mic','Говорить'],['horn','Сигнал'],['beam','Дальний свет'],['left','Левый поворотник'],['right','Правый поворотник']]){const b=el('button');b.type='button';b.dataset.k=k;b.innerHTML=svg(k);b.setAttribute('aria-label',title);keysPad[k]=b;pad.append(b);
+for(const [k,title]of [['mic','Голос'],['horn','Сигнал'],['beam','Дальний свет'],['left','Левый поворотник'],['right','Правый поворотник']]){const b=el('button');b.type='button';b.dataset.k=k;b.innerHTML=svg(k);b.name=title;keysPad[k]=b;pad.append(b);
  const set=on=>{audio.wake();if(k==='horn')horn=on;else if(k==='beam')beam=on;else if(on&&k==='mic')toggleMic();else if(on)setBlink(k==='left'?-1:1);buttons()};
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)};b.onpointerup=b.onpointercancel=()=>set(false)}
-function buttons(){const on=voice.live;mic.classList.toggle('on32',on);mic.querySelector('span').textContent=voice.open?'Вкл.':'T';keysPad.mic.classList.toggle('on32',on);keysPad.horn.classList.toggle('on32',horn);keysPad.beam.classList.toggle('on32',beam);keysPad.left.classList.toggle('on32',blink<0);keysPad.right.classList.toggle('on32',blink>0)}
+function buttons(){const on=voice.live;mic.classList.toggle('on32',on);mic.querySelector('span').textContent=voice.open?tr('Вкл.'):'T';keysPad.mic.classList.toggle('on32',on);keysPad.horn.classList.toggle('on32',horn);keysPad.beam.classList.toggle('on32',beam);keysPad.left.classList.toggle('on32',blink<0);keysPad.right.classList.toggle('on32',blink>0)}
 function setBlink(v){blink=blink===v?0:v;blinkYaw=car?.body||0;blinkMoved=0;buttons()}
-function status(s,kind){dot.className='dot32 '+(kind==='ok'?'':kind);note.textContent=s;note.hidden=!s||kind==='ok';list()}
-let flashAt=0;function flash(s){const old=note.textContent,hid=note.hidden;note.textContent=s;note.hidden=false;const k=++flashAt;setTimeout(()=>{if(k===flashAt&&note.textContent===s){note.textContent=old;note.hidden=hid}},4200)}
-function say(n,c,what){const d=el('div'),i=el('i','dot32'),b=el('b','',n);i.style.background=c;d.append(i,b,el('span','',what));feed.append(d);while(feed.children.length>3)feed.firstChild.remove();setTimeout(()=>d.style.opacity=0,4300);setTimeout(()=>d.remove(),4900)}
-function list(){
- chipText.textContent=me?.id?'В городе: '+(others.size+1):'Общий мир';
- if(people.hidden)return;
- const row=(r,self)=>{const li=el('li'),i=el('i');i.style.background=r.c;li.append(i,el('span','',r.n+(self?' (вы)':'')));
-  if(!self){const s=el('small','',r.flags&F.pause?'пауза':r.dist==null?'':r.dist<1000?round(r.dist/10)*10+' м':(r.dist/1000).toFixed(1)+' км'),b=el('button',r.muted?'off32':'');b.type='button';b.innerHTML=svg(r.muted?'deaf':'ear');b.title=r.muted?'Слышать голос':'Заглушить голос';b.setAttribute('aria-label',b.title+' · '+r.n);b.onclick=()=>{r.muted=!r.muted;if(r.muted)voice.forget(r.id);list()};li.append(s,b)}return li};
- people.replaceChildren(...(me?.id?[row(me,true)]:[]),...[...others.values()].sort((a,b)=>(a.dist??1e9)-(b.dist??1e9)).map(r=>row(r)));
- if(!people.children.length)people.append(el('li','','Нет соединения'));
- if(me?.id){const li=el('li'),b=el('button',voice.deaf?'off32':'');b.type='button';b.innerHTML=svg(voice.deaf?'deaf':'ear');b.setAttribute('aria-label','Голоса игроков');b.onclick=()=>{voice.deaf=!voice.deaf;store.set(DEAF_KEY,voice.deaf?'off':'on');list()};const s=el('span','',voice.deaf?'Голоса выключены':'Голоса включены');s.style.color='#a9b8c7';li.append(s,b);people.append(li)}
-}
-async function peek(){
- if(!base){count.textContent='одиночная игра';return}
- try{const r=await fetch(base+'/online',{signal:AbortSignal.timeout?.(8000)}),n=(await r.json()).online;count.className='';count.textContent=n?'сейчас в городе: '+n:'город пока пуст'}
- catch{count.className='off';count.textContent='сервер недоступен'}}
+let state=['','wait'],flashAt=0;
+function status(s,kind){state=[s,kind];flashAt++;dot.className='dot32 '+(kind==='ok'?'':kind);note.textContent=tr(s);note.hidden=!s||kind==='ok';list()}
+function flash(s){note.textContent=tr(s);note.hidden=false;const k=++flashAt;setTimeout(()=>{if(k===flashAt)status(...state)},4200)}
+// Лента: кто вошёл и вышел, и сообщения чата. Старые строки гаснут, при открытом чате видны все.
+function say(n,c,what,text){
+ const d=el('div',text==null?'news32':''),i=el('i');i.style.background=c;d.append(i,el('b','',n),el('span','',text==null?tr(what):text));log.append(d);
+ while(log.children.length>60)log.firstChild.remove();log.scrollTop=1e9;
+ setTimeout(()=>d.classList.add('fade32'),text==null?6000:15000);setTimeout(()=>d.classList.add('old32'),text==null?6600:15600)}
+let waiting=0;
+function sendLine(){
+ const s=line.value.replace(/\s+/g,' ').trim();line.value='';if(!s)return;
+ if(ws?.readyState!==1||!me?.id)return flash('Нет соединения');
+ ws.send(JSON.stringify({t:'c',m:s}));clearTimeout(waiting);waiting=setTimeout(()=>{if(!line.value)line.value=s;flash('Сообщение не отправлено. Подождите пару секунд')},4000)}
+line.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();sendLine();line.blur()}else if(e.key==='Escape'){e.preventDefault();line.blur()}});
+line.addEventListener('keypress',e=>e.stopPropagation());
+line.onfocus=()=>{horn=beam=false;buttons();chat.classList.add('open32');log.scrollTop=1e9};
+line.onblur=()=>{chat.classList.remove('open32');log.scrollTop=1e9};
+addEventListener('pointerdown',e=>{if(e.target!==line&&!log.contains(e.target))line.blur()},true);
+// Чат стоит прямо над плеером и растёт вверх, не заходя на список игроков.
+function layout(){
+ if(!chat.isConnected)return;chat.hidden=!me?.id;if(chat.hidden||!panel.offsetParent)return;
+ const mini=document.getElementById('mini30'),queue=document.getElementById('queue33'),H=innerHeight;
+ let top=mini?.getBoundingClientRect().height?mini.getBoundingClientRect().top:H*.7;
+ if(queue?.getBoundingClientRect().height)top=min(top,queue.getBoundingClientRect().top);
+ // Длинный список прокручивается. На низком экране открытый список на время закрывает чат.
+ const small=H<520,open=chat.classList.contains('open32');
+ if(!people.hidden)people.style.maxHeight=max(96,top-people.getBoundingClientRect().top-(small?22:100))+'px';
+ const roof=panel.getBoundingClientRect().bottom;chat.style.visibility=!open&&!people.hidden&&top-roof<44?'hidden':'';
+ chat.style.bottom=round(H-top+9)+'px';log.style.maxHeight=max(26,min(H*.34,top-roof-58))+'px'}
 
+// Телепорт: на дорогу рядом с игроком, не чаще раза в 20 секунд.
+const JUMP_MS=20000;let jumped=-JUMP_MS;
+const cooling=()=>max(0,Math.ceil((jumped+JUMP_MS-now())/1000));
+function jumpTo(id){
+ const r=others.get(id),o=r?.buf.at(-1);if(!o||cooling())return;
+ const busy=[...others.values()].filter(p=>p!==r&&p.buf.length).map(p=>p.buf.at(-1));
+ if(!window.testCity?.jump?.({x:o.x,y:o.y,z:o.z,a:o.a},busy))return flash('Рядом с игроком нет свободного места на дороге');
+ jumped=now();protectUntil=now()+5000;setBlink(0);list()}
+
+const rows=new Map(),put=(e,s)=>{if(e.textContent!==s)e.textContent=s};
+function row(id,r,self){
+ let x=rows.get(id);
+ if(!x){rows.set(id,x={li:el('li'),dot:el('i'),name:el('span')});x.li.append(x.dot,x.name);
+  if(!self){x.far=el('small');x.go=el('button','go32');x.ear=el('button');x.go.type=x.ear.type='button';x.li.append(x.far,x.go,x.ear);
+   x.go.onclick=()=>{x.go.blur();jumpTo(id)};x.ear.onclick=()=>{x.ear.blur();const p=others.get(id);if(!p)return;p.muted=!p.muted;if(p.muted)voice.forget(id);list()}}}
+ x.dot.style.background=r.c;put(x.name,r.n+(self?' ('+tr('вы')+')':''));
+ if(!self){
+  put(x.far,r.flags&F.pause?tr('пауза'):r.dist==null?'':r.dist<1000?round(r.dist/10)*10+' '+tr('м'):(r.dist/1000).toFixed(1)+' '+tr('км'));
+  const wait=cooling(),face=wait?String(wait):'pin';if(x.face!==face){x.face=face;x.go.disabled=!!wait;if(wait)x.go.textContent=wait;else x.go.innerHTML=svg('pin')}
+  x.go.title=tr('Телепортироваться к игроку');x.go.setAttribute('aria-label',x.go.title+' · '+r.n);
+  if(x.muted!==r.muted){x.muted=r.muted;x.ear.innerHTML=svg(r.muted?'deaf':'ear');x.ear.className=r.muted?'off32':''}
+  x.ear.title=tr(r.muted?'Слышать голос':'Заглушить голос');x.ear.setAttribute('aria-label',x.ear.title+' · '+r.n)}
+ return x.li}
+const allEars=el('li'),earText=el('span'),earButton=el('button');earText.style.color='#a9b8c7';earButton.type='button';allEars.append(earText,earButton);
+earButton.onclick=()=>{earButton.blur();voice.deaf=!voice.deaf;store.set(DEAF_KEY,voice.deaf?'off':'on');list()};
+const nobody=el('li');
+function list(){
+ put(chipText,me?.id?tr('В городе')+': '+(others.size+1):tr('Общий мир'));
+ if(people.hidden)return;
+ const all=me?.id?[row('me',me,true),...[...others.values()].map(r=>row(r.id,r)),allEars]:[nobody];
+ put(nobody,tr('Нет соединения'));put(earText,tr(voice.deaf?'Голоса выключены':'Голоса включены'));
+ if(earButton.dataset.off!==String(voice.deaf)){earButton.dataset.off=voice.deaf;earButton.innerHTML=svg(voice.deaf?'deaf':'ear');earButton.className=voice.deaf?'off32':''}
+ earButton.setAttribute('aria-label',earText.textContent);
+ // Порядок строк постоянный, а сами строки не пересоздаются: кнопка не уходит из-под курсора.
+ if(all.length!==people.children.length||all.some((e,i)=>people.children[i]!==e))people.replaceChildren(...all)}
+function speaking(){
+ const names=voice.deaf?[]:[...others.values()].filter(r=>r.talk>now()&&!r.muted).map(r=>r.n),s=names.join(', ');
+ if(talkers.dataset.s!==s){talkers.dataset.s=s;talkers.hidden=!s;talkers.innerHTML=svg('ear');talkers.append(el('span','',s))}}
+let seen=['',''],again=0;
+function counted(s,cls,n){seen=[s,cls,n];count.className=cls;count.textContent=s?tr(s)+(n?': '+n:''):''}
+async function peek(){
+ if(!base)return counted('одиночная игра','off');
+ try{const r=await fetch(base+'/online',{signal:AbortSignal.timeout?.(8000)}),n=(await r.json()).online;counted(n?'онлайн':'город пока пуст','',n)}
+ catch{counted('сервер недоступен','off');clearTimeout(again);again=setTimeout(()=>{if(stage==='menu')peek()},8000)}}
+function words(){
+ nickText.textContent=tr('Ник');ask.placeholder=tr('Любое имя');ask.setAttribute('aria-label',tr('Ник'));counted(...seen);
+ chip.title=tr('Кто в городе');mic.title=tr('Голос: удерживайте T или нажмите, чтобы оставить микрофон включённым');
+ for(const b of pad.children)b.setAttribute('aria-label',tr(b.name));
+ line.placeholder=tr(document.documentElement.classList.contains('handheld')?'Написать в чат':'Enter — написать в чат');line.setAttribute('aria-label',tr('Чат'));
+ note.textContent=tr(state[0]);buttons();list()}
+// Стартовое меню игры само вызывает menu() и подсказки клавиш.
+api.menu=start=>{start.append(box);const wait=setInterval(()=>{if(window.isReady){clearInterval(wait);peek()}},300)};
+api.hints=()=>base?[['↵','Чат'],['T','Голос'],['X','Сигнал'],['Q','Дальний свет']].map(([k,s])=>'<b>'+k+'</b><span>'+tr(s)+'</span>').join(''):'';
 function mount(){
- const intro=document.getElementById('intro'),hud=document.getElementById('hud');if(!intro||!hud)return;
- intro.append(box);if(base)hud.append(panel);if(base)hud.append(pad);
- const place=()=>{const s=document.getElementById('spawnTashkent');if(!s||!intro.offsetParent&&intro.hidden)return;const a=s.getBoundingClientRect(),i=intro.getBoundingClientRect();if(a.height)box.style.bottom=round(i.bottom-a.top+10)+'px'};
- addEventListener('resize',place);setInterval(()=>{if(stage==='menu')place()},700);place();
- peek();setInterval(()=>{if(stage==='menu'&&!document.hidden)peek()},60000);
+ if(base){document.getElementById('hud')?.append(panel,chat,pad);document.getElementById('speedo')?.append(tell)}
+ words();new MutationObserver(words).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ setInterval(()=>{if(stage==='menu'&&!document.hidden)peek()},60000);
 }
 document.readyState==='loading'?addEventListener('DOMContentLoaded',mount):mount();
 
@@ -348,11 +446,13 @@ const typing=e=>e.target.closest?.('input:not([type=range]),textarea,select,dial
 addEventListener('keydown',e=>{
  audio.wake();
  if(!base||stage!=='drive'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||typing(e)||document.getElementById('hud').hidden&&!document.getElementById('pause').hidden)return;
- if(e.code==='KeyX')horn=true;else if(e.code==='KeyQ')beam=true;else if(e.code==='KeyT')hold(true);else if(e.code==='Comma')setBlink(-1);else if(e.code==='Period')setBlink(1);else return;
+ if(e.code==='Enter'||e.code==='NumpadEnter'){if(chat.hidden||!line.offsetParent)return;line.focus()}
+ else if(e.code==='KeyX')horn=true;else if(e.code==='KeyQ')beam=true;else if(e.code==='KeyT')hold(true);else if(e.code==='Comma')setBlink(-1);else if(e.code==='Period')setBlink(1);else return;
  e.preventDefault();buttons()});
 addEventListener('keyup',e=>{if(e.code==='KeyX')horn=false;else if(e.code==='KeyQ')beam=false;else if(e.code==='KeyT')hold(false);else return;buttons()});
 addEventListener('blur',()=>{horn=beam=false;voice.held=false;buttons()});
 addEventListener('pointerdown',()=>audio.wake(),{passive:true});
+setInterval(()=>{if(stage==='drive'&&base){speaking();layout()}},150);
 // Раз в полсекунды: пауза, список, проверка связи.
 setInterval(()=>{
  if(stage!=='drive'||!base)return;const t=now();
