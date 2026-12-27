@@ -1,0 +1,16 @@
+// Corrections to the city by zone, applied right after map.js. Zones are listed in KETTU_PROGRESS.md.
+// signs: building, name, kind (4 shop, 8 cafe, 15 bank...), x, y, angle, width, entrance style. Same fields as TASH.stores[2].
+// The sign sheet in index.html holds 3200 names; anything beyond that would not be painted.
+// Names and positions: © OpenStreetMap contributors, ODbL 1.0
+(()=>{
+ const [,homes]=TASH.world,signs=TASH.stores[2];
+ const zone=(name,{sign=[],height=[]})=>{
+  for(const [lot,h] of height)homes[lot][0]=h;
+  for(const s of sign)if(signs.length<3200)signs.push(s);else console.warn('sign sheet is full:',name,s[1])};
+
+ zone('p0-p0',{
+  height:[[3029,9.6],[18115,12.9]],
+  sign:[
+   [83,"7 комнат",8,609.38,-952.01,5.4599,6,0],
+   [506,"O‘zbekiston teleradiokompaniyasi",6,907.56,-579.39,5.3461,8,0]]});
+})();

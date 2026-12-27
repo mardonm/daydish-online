@@ -179,7 +179,7 @@ window.addTashkent=function({cityFrame:F,cityBatch,homes,ways,street,wall,collec
  for(let s of [-1,1]){f.box(s*4,3.65,.11,4,.91,.81,ink,.17,snow);shrub(f,s*4,3.65,.89,.85)}
  });
  store(211,13,1481.07,-432.32,4.6304,10.2);
- const replaced=new Set(['18149:Holiday Inn Tashkent City','87:IB','1668:SHB','4444:Bon!','15665:Socials','10880:KFC','4496:Bibigon','111:Testo','211:Bon!','15666:Black Bear Kofi']);
+ const replaced=new Set(['18149:Holiday Inn Tashkent City','87:IB','3029:Блэкпул Бильярд','1668:SHB','4444:Bon!','15665:Socials','10880:KFC','4496:Bibigon','111:Testo','211:Bon!','15666:Black Bear Kofi']);
  // Both cross streets remain open. The promenade itself has a low bollard line.
  for(let [x,y] of [[487.8,-1728.7],[604.1,-1862.6]]){
  for(let i=-4;i<=4;i++){
@@ -1195,7 +1195,7 @@ if(K.models){const X=-2473,Y=-1143,tones=[0xe8c9a0,0xd98f78,0xa9c4b4,0xe7dcae,0x
  for(let i=0;i<14;i++){const a=i*PI/7,r=56;lamp(X+r*cos(a),Y+r*sin(a),i%2)}}
 K.tools={wheel,beam,line,disc,hallOf,lamp};
 };
-window.OWN62=new Set([756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
+window.OWN62=new Set([3029,2896,18115,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
 // Runways and aprons as they are painted on the ground.
 window.RUNWAY62=function(q,type,p,box,apronAt){const {hypot,min,max,floor,round}=Math,n=p.length,way=()=>{q.beginPath();q.moveTo(p[0],p[1]);for(let j=2;j<n;j+=2)q.lineTo(p[j],p[j+1])};q.save();q.lineCap='butt';q.lineJoin='round';
  if(type==='apron'){way();q.closePath();q.fillStyle='#a2a2a3';q.fill();q.save();q.clip();q.strokeStyle='#83848655';q.lineWidth=.22;q.beginPath();const c=.99,s=.143;for(let i=-22;i<22;i++){const o=i*7.5,x=box[0]+48,y=box[1]+48,r=round((x*-s+y*c)/7.5)*7.5+o,t=round((x*c+y*s)/7.5)*7.5+o,u=x*c+y*s,v=-x*s+y*c;q.moveTo((u-80)*c-r*s,(u-80)*s+r*c);q.lineTo((u+80)*c-r*s,(u+80)*s+r*c);q.moveTo(t*c-(v-80)*s,t*s+(v-80)*c);q.lineTo(t*c-(v+80)*s,t*s+(v+80)*c)}q.stroke();q.restore();way();q.closePath();q.strokeStyle='#c9a43a';q.lineWidth=.3;q.stroke();q.restore();return}
@@ -1586,6 +1586,52 @@ for(const [type,p] of E.air){let T=0;for(let i=2;i<p.length;i+=2)T+=hypot(p[i]-p
  if(type==='runway')for(const q of [0,1]){const [x,y,ux,uy]=on(q?T-.1:0),f=q?1:-1,tx=ux*f,ty=uy*f;for(let i=-9;i<=9;i++)cell62(x+tx*3+ty*i*3.2,y+ty*3-tx*i*3.2,0x2dff72);for(let i=1;i<=9;i++)for(const k of i===5?[-9,-6,-3,0,3,6,9]:[-1.2,0,1.2]){const X=x+tx*i*32+ty*k,Y=y+ty*i*32-tx*k;if(K.street(X,Y).beyond<2)continue;cell62(X,Y,0xfff6e0,.9,.26)}
   for(let i=0;i<4;i++){const X=x-tx*320+ty*(42+i*7),Y=y-ty*320-tx*(42+i*7);cell62(X,Y,i<2?0xf4f7ff:0xff3a2a,.9,.8)}}}
 }
+// ---- zone p0-p0: Bahor restaurant, House of Photography, the ochre brick block on the square ----------------
+// Facades follow photographs of 2024 on Wikimedia Commons (see README); outlines are the mapped ones.
+own(3029,(R,b)=>{const H=b.H,wall=0xeeece6,trim=0xfaf8f2,red=0x54302c;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.85),front=e.ty>.6&&L>30,n=max(1,round(L/3.6)),w=L/n;
+  F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.12,.6,M.GRANITE,red,{snow:false});F.B(0,0,H-1.5,L,.16,.2,M.STONE,trim,{snow:false});F.B(0,0,H-.95,L,.5,.4,M.STONE,trim,{snow:false});F.B(0,-.1,H-.55,L,1,.6,M.STONE,trim);
+  if(L<3)continue;for(let i=0;i<n;i++){const u=w*(i+.5)-L/2,s=rnd(e.x+i,e.y);if(!front||abs(u)>5.8)F.win(u,1,1.35,2,M.WINM,trim,s*.85,.05);F.win(u,5.1,1.45,2.35,M.ARCH,trim,.35+s*.5,.06);}
+  if(L>8)for(let i=0;i<=n;i++){const u=max(-L/2+.3,min(L/2-.3,w*i-L/2));F.B(u,0,.6,.5,.26,6.1,M.STONE,trim,{snow:false});F.B(u,0,6.7,.74,.4,.55,M.STONE,trim,{snow:false})}
+  if(!front)continue;
+  // entrance: granite steps, white canopy with green letters, wrought balcony above
+  const D=3.5,W=11.6;for(let i=0;i<4;i++)F.B(0,0,0,W+1.6-i*.3,D+1.7-i*.4,.15*(i+1),M.GRANITE,i%2?0x5a3833:0x4e302c,{snow:false});
+  F.W(0,.6,1.9,2.8,M.DARK,0x2a2523,.14);for(const u of [-3.1,3.1])F.win(u,.95,1.5,2.4,M.WINM,0xb59a68,.8,.1);
+  for(const s of [-1,1])for(const d of [.3,D-.6]){const [x,y]=F.at(s*(W/2-.7),d,0);F.B(s*(W/2-.7),d,.6,.6,.6,.9,M.GRANITE,red,{back:1,snow:false});F.B(s*(W/2-.7),d+.05,1.5,.5,.5,2.4,M.STONE,trim,{back:1,snow:false});prop32(x,y,.4,0,0,'pole')}
+  F.B(0,0,3.75,W+.3,D+.15,.2,M.STONE,trim,{snow:false});F.B(0,0,3.95,W,D,1,M.STONE,trim);strip(F,0,3.72,W-1,D-.2,warm,.05,1.6);
+  text(R,F,'RESTAURANT',-3.75,4.2,.62,D+.04,0x12805a,{glow:1.5,max:3.7});text(R,F,'BAHOR',0,4.05,1.02,D+.04,0x12805a,{glow:1.7,max:3.6});text(R,F,'RESTORANI',3.75,4.2,.62,D+.04,0x12805a,{glow:1.5,max:3.7});
+  F.B(0,D-.35,5.95,W-.4,.07,.07,M.METAL,iron,{back:1,snow:false});for(let u=-W/2+.3;u<W/2;u+=low?1:.36)F.B(u,D-.34,4.95,.04,.04,1,M.METAL,iron,{back:1,snow:false})}
+ flatRoof(R,b,H)});
+newWalls.add(3029); // the shops on the other sides keep their signs
+
+own(2896,(R,b)=>{const H=b.H,brick=0xd0a468,pale=0xdcb67c,black=0x24262a,T=11.4,fx=622.35,fy=-490.1;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.75),gate=hypot(e.x-fx,e.y-fy)<6.5,n=max(1,round(L/4.1)),w=L/n;
+  F.W(0,0,L,H,M.BRICK,brick);F.B(0,0,0,L,.16,.85,M.GRANITE,black,{snow:false});F.B(0,-.1,H-.32,L,.75,.32,M.METAL,0xd9d6cc);if(gate||L<4)continue;F.B(0,0,H-1.15,L,.14,.22,M.BRICK,pale,{snow:false});
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;F.win(u,2.3,1.75,2.75,M.ARCH,pale,.3+.5*rnd(e.x+i,e.y),.05);if(i)F.B(w*i-L/2,0,.85,.55,.2,H-2,M.BRICK,pale,{snow:false})}}
+ // portal: two massive pylons with carved panels, a deep pointed arch between them
+ const F=R.frame(fx,fy,-.619,.785);F.up=1;F.smooth=1;
+ for(const s of [-1,1]){const u=s*5.15;F.B(u,-5,0,5.3,5.6,.8,M.GRANITE,black,{back:1,snow:false});F.B(u,-5,.8,4.7,5.3,T-.8,M.BRICK,brick,{back:1});F.B(u,-5,T,5,5.5,.2,M.METAL,0x5b4a3c);
+  const v=u+s*.15;F.W(v,1,2.1,5.9,M.STONE,0x9b978b,.33);F.W(v,7.5,2.1,3.1,M.STONE,0x9b978b,.33);
+  F.W(v,1.15,1.8,5.6,M.LATTICE,0xa7a498,.36,{p:1.8,q:5.6});F.W(v,7.65,1.8,2.8,M.LATTICE,0x93a3a4,.36,{p:1.8,q:2.8});
+  for(let i=0;i<3;i++){const [x,y]=F.at(s*(10.2+i*1.5),2.6,0);spot(x,y,.2,Q=>{prop32(x,y,.08,0,0,'pole');Q.frame(x,y,1,0).col(0,0,0,.05,8.4,M.METAL,0xe3e5e6,6,{R:.03})})}}
+ F.B(0,-5,0,5.7,3.9,T-1.3,M.BRICK,brick,{back:1});F.win(0,.55,3.9,5.1,M.ARCH,0x8f8b80,.96,-1.04);F.W(0,.55,1.9,3.1,M.WOOD,0x8a5a2c,-.98);
+ F.W(0,6.35,5.2,.55,M.STONE,0x9b978b,-1.05);for(const u of [-1.6,0,1.6])F.win(u,7.35,.85,1.15,M.ARCH,0x7f97a0,.8,-1.04);
+ for(let i=0;i<3;i++)F.B(0,-1.1,0,5.6,2.2-i*.45,.18*(i+1),M.GRANITE,black,{snow:false});
+ text(R,F,'TASHKENT PHOTO HOUSE',0,6.42,.36,-1,0xffe2ad,{max:4.9,glow:1.3});flatRoof(R,b,H)});
+
+own(18115,(R,b)=>{const H=b.H,brick=0xd2a562,pale=0xe2bd80,cx=775.7,cy=-613.6,r=5.2,T=H+2.3;
+ const cornice2=(F,L,z)=>{F.B(0,0,z-.95,L,.16,.2,M.BRICK,pale,{snow:false});if(fine)for(let u=-L/2+.4;u<L/2;u+=.95)F.B(u,0,z-.7,.36,.3,.4,M.BRICK,pale,{snow:false});F.B(0,-.1,z-.3,L,.62,.3,M.BRICK,pale)};
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.75),n=max(1,round(L/3.5)),w=L/n,near=hypot(e.x-cx,e.y-cy)<8;
+  F.W(0,0,L,H,M.BRICK,brick);F.B(0,0,0,L,.14,.8,M.GRANITE,0x857866,{snow:false});if(near||L<3)continue;for(const z of [4.25,8.4])F.B(0,0,z,L,.16,.24,M.BRICK,pale,{snow:false});cornice2(F,L,H);
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;if(hypot(F.at(u,0,0)[0]-cx,F.at(u,0,0)[1]-cy)<6.4)continue;for(let k=0;k<3;k++)F.win(u,[1.35,5.3,9.2][k],1.3,[2,2.15,2.1][k],M.ARCH,pale,rnd(e.x+i*3,k+e.y)*.85,.05);if(i%4===0&&i)F.B(w*i-L/2,0,.8,.62,.24,H-1.8,M.BRICK,pale,{snow:false})}
+  // small gables along the square side
+  if(L>80)for(const u of [-L*.22,L*.2]){F.B(u,0,.8,4.6,.3,H-.8,M.BRICK,brick,{snow:false});for(let k=0;k<3;k++)F.win(u,[1.35,5.3,9.2][k],1.5,2.1,M.ARCH,pale,.6,.36);const a=F.at(u-2.6,.45,H),c=F.at(u+2.6,.45,H),t=F.at(u,.45,H+1.6);R.quad(a,c,t,t,[0,0],[5,1.6],M.BRICK,pale,.7);R.quad(c,a,t,t,[0,0],[5,1.6],M.BRICK,pale,.3)}}
+ flatRoof(R,b,H);
+ // octagonal corner tower with tall arched windows and a bracketed crown
+ const G=R.frame(cx,cy,1,0);G.up=.8;G.col(0,0,0,r,T,M.BRICK,brick,8);G.col(0,0,T-.55,r+.18,.55,M.BRICK,pale,8,{R:r+.75});ring(R,cx,cy,T,T+.12,r+.75,.05,M.SNOW,0xdfe5ee,.1,8);prop32(cx,cy,r-.3);
+ for(let k=0;k<8;k++){const a=(k+.5)*PI/4,x=cx+cos(a)*r*.924,y=cy+sin(a)*r*.924;if(E.insideCity(x+cos(a)*2,y+sin(a)*2,b.p))continue;const F=R.frame(x,y,-sin(a),cos(a)),W=r*.765;F.up=.85;F.smooth=1;F.win(0,1,1.7,2.9,M.ARCH,pale,.8,.05);F.win(0,5.5,1.2,1.9,M.ARCH,pale,.5,.05);F.win(0,9.3,1.5,3.3,M.ARCH,pale,.75,.05);for(const z of [4.6,8.6])F.B(0,0,z,W,.18,.26,M.BRICK,pale,{snow:false});if(fine)for(let u=-W/2+.35;u<W/2;u+=.75)F.B(u,0,T-1.1,.3,.34,.55,M.BRICK,pale,{snow:false})}});
+newWalls.add(18115);
+
 // ---- facades: end-wall mosaics in the Tashkent manner (own patterns), roof furniture, icicles, pipes ----------------
 const PAL=[[0x1f6f96,0xf1e7cf,0xc8693f,0xe3b04a,0x174a63],[0xa8553a,0xf3e6c8,0x2a8f97,0xe8b956,0x6d3325],[0x2f8f86,0xf5efdc,0xd98a3c,0x2a5f8f,0x1c5852],[0xc79a55,0xfaf2de,0x8c3f2c,0x2f7f95,0x7d5a2a],[0x33518f,0xf2ead6,0xd9a440,0xb5523f,0x22345f]];
 K.panno=(R,F,u,z,w,h,seed,d=.05)=>{window.PN62?.push([...F.at(u,17,0).slice(0,2),...F.at(u,0,0).slice(0,2),z,h,floor(seed*17)%3]);const c=PAL[floor(seed*5)%5],kind=floor(seed*17)%3,m=M.TILE,up=.5,q=(pts,col,e=0)=>R.quad(...pts.map(([a,b])=>F.at(u+a,d+e,z+b)),[pts[0][0],pts[0][1]],[pts[2][0]+.01,pts[2][1]+.01],m,col,up);
