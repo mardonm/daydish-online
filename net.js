@@ -1,6 +1,8 @@
-// Общий мир: соединение с сервером, чужие машины, ники, карта, сигнал, голос и чат.
-// Подключается к игре через window.NET32. Без адреса сервера игра остаётся одиночной.
+// Мультиплеер: дополнительный слой поверх игры. Карта, машина, свет и физика общие и живут в index.html.
+// Здесь только связь с сервером, другие игроки, ники, точки на карте, голос, чат и телепорт.
+// Игра обращается сюда через CAR50.net() и только в режиме мультиплеера. В одиночном слой ничего не делает.
 window.NET32=(()=>{
+const C=window.CAR50;let on50=false;
 const {sin,cos,abs,min,max,hypot,atan2,PI,round,random}=Math;
 const wrap=a=>atan2(sin(a),cos(a)),clamp=(v,a,b)=>max(a,min(b,v)),now=()=>performance.now();
 const NAME_KEY='tashkent-nick',DEAF_KEY='tashkent-voice';
@@ -8,7 +10,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const raw=String(window.TASHKENT_SERVER||'').trim().replace(/\/+$/,'').replace(/\/(play|online)$/,'');
 const base=raw&&(/^(https?|wss?):\/\//i.test(raw)?raw.replace(/^ws/i,'http'):'https://'+raw);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const ICON={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11.5a7 7 0 0 0 14 0M12 18.5V22',horn:'M3 10v4h4l7 5V5L7 10ZM17.5 9a4.5 4.5 0 0 1 0 6M20 6.5a8 8 0 0 1 0 11',beam:'M13 5c5 0 8 3 8 7s-3 7-8 7c-1.5-4-1.5-10 0-14ZM9 7H3M8 12H2M9 17H3',left:'M11 5 4 12l7 7v-4h9V9h-9Z',right:'m13 5 7 7-7 7v-4H4V9h9Z',ear:'M4 10v4h3l5 4V6L7 10ZM16 9a4 4 0 0 1 0 6',pin:'M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0C18.500 15.300 12 21 12 21ZM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',chat:'M4 5h16v11H11l-5 4v-4H4Z',deaf:'M4 10v4h3l5 4V6L7 10ZM16 9.5l5 5m0-5-5 5'};
+const ICON={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11.5a7 7 0 0 0 14 0M12 18.5V22',ear:'M4 10v4h3l5 4V6L7 10ZM16 9a4 4 0 0 1 0 6',pin:'M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0C18.500 15.300 12 21 12 21ZM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',chat:'M4 5h16v11H11l-5 4v-4H4Z',deaf:'M4 10v4h3l5 4V6L7 10ZM16 9.5l5 5m0-5-5 5'};
 // Язык берётся из самой игры: русский, английский или узбекский.
 const WORDS={
  'Ник':['Name','Nik'],'Любое имя':['Any name','Istalgan ism'],'Гость':['Guest','Mehmon'],
@@ -16,16 +18,16 @@ const WORDS={
  'Вы вышли: 10 минут без движения. Поезжайте, чтобы вернуться':['You left after 10 idle minutes. Drive to come back','10 daqiqa joyingizdan qo‘zg‘almadingiz. Qaytish uchun yuring'],
  'Игра открыта в другой вкладке':['The game is open in another tab','O‘yin boshqa oynada ochiq'],'Мир заполнен, жду место':['The city is full, waiting for a place','Shahar to‘la, joy kutilmoqda'],
  'Нет связи с миром. Езда продолжается':['No connection. You can keep driving','Aloqa yo‘q. Yurishda davom etishingiz mumkin'],'Связь прервалась, подключаюсь снова':['Connection lost, reconnecting','Aloqa uzildi, qayta ulanmoqda'],
- 'Общий мир':['Online','Onlayn'],'В городе':['In the city','Shaharda'],'Кто в городе':['Who is in the city','Shaharda kimlar bor'],'въехал в город':['joined the city','shaharga kirdi'],'уехал из города':['left the city','shahardan ketdi'],
+ 'Мультиплеер':['Multiplayer','Multipleyer'],'В городе':['In the city','Shaharda'],'Кто в городе':['Who is in the city','Shaharda kimlar bor'],'въехал в город':['joined the city','shaharga kirdi'],'уехал из города':['left the city','shahardan ketdi'],
  'вы':['you','siz'],'пауза':['paused','pauza'],'м':['m','m'],'км':['km','km'],'Нет соединения':['Not connected','Aloqa yo‘q'],'Вкл.':['On','Yoniq'],
  'Слышать голос':['Unmute','Ovozini yoqish'],'Заглушить голос':['Mute','Ovozini o‘chirish'],'Голоса включены':['Voices on','Ovozlar yoniq'],'Голоса выключены':['Voices off','Ovozlar o‘chiq'],
  'Голос':['Voice','Ovoz'],'Чат':['Chat','Chat'],'Enter — написать в чат':['Enter — write to chat','Enter — chatga yozish'],'Написать в чат':['Write to chat','Chatga yozish'],
  'Телепортироваться к игроку':['Teleport to the player','O‘yinchi yoniga teleport'],'Рядом с игроком нет свободного места на дороге':['No free road next to the player','O‘yinchi yonida bo‘sh yo‘l yo‘q'],
- 'Сообщение не отправлено. Подождите пару секунд':['Message not sent. Wait a few seconds','Xabar yuborilmadi. Bir necha soniya kuting'],'Сигнал':['Horn','Signal'],'Дальний свет':['High beam','Uzoq chiroq'],'Левый поворотник':['Left signal','Chap burilish chirog‘i'],'Правый поворотник':['Right signal','O‘ng burilish chirog‘i'],
+ 'Сообщение не отправлено. Подождите пару секунд':['Message not sent. Wait a few seconds','Xabar yuborilmadi. Bir necha soniya kuting'],
  'Голос: удерживайте T или нажмите, чтобы оставить микрофон включённым':['Voice: hold T, or click to keep the microphone on','Ovoz: T ni bosib turing yoki mikrofonni yoqib qo‘yish uchun bosing'],
  'Микрофон доступен только на сайте https':['The microphone only works on an https site','Mikrofon faqat https saytda ishlaydi'],'Нет доступа к микрофону. Разрешите его в настройках браузера':['No microphone access. Allow it in the browser settings','Mikrofonga ruxsat yo‘q. Brauzer sozlamalarida ruxsat bering'],
  'Микрофон не найден':['No microphone found','Mikrofon topilmadi'],'Сначала подключитесь к общему миру':['Connect to the city first','Avval onlaynga ulaning'],
- 'одиночная игра':['single player','yakka o‘yin'],'город пока пуст':['the city is empty','shahar hozircha bo‘sh'],'сервер недоступен':['server unavailable','server ishlamayapti'],'онлайн':['online','onlayn']};
+ 'адрес сервера не указан':['no server address','server manzili yo‘q'],'город пока пуст':['the city is empty','shahar hozircha bo‘sh'],'сервер недоступен':['server unavailable','server ishlamayapti'],'онлайн':['online','onlayn']};
 const lang=()=>document.documentElement.lang.slice(0,2),tr=s=>{const l=lang();return l==='en'?WORDS[s]?.[0]??s:l==='uz'?WORDS[s]?.[1]??s:s};
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
 const F={brake:1,left:2,right:4,beam:8,horn:16,pause:32,back:128};
@@ -33,7 +35,6 @@ const F={brake:1,left:2,right:4,beam:8,horn:16,pause:32,back:128};
 const others=new Map(),api={others:0,stall:1300};
 let ws=null,me=null,want=false,tries=0,retryAt=0,joinedAt=0,away=null,lastHeard=0,sid=Array.from({length:4},()=>random().toString(36).slice(2,10)).join('');
 let car=null,lastDraw=0,lastTick=0,lastSent=0,sentKey='',protectUntil=0,jump=null,stage='menu',view=0;
-let horn=false,beam=false,blink=0,blinkYaw=0,blinkMoved=0;
 
 // ───────── Соединение
 function connect(){
@@ -55,16 +56,24 @@ function clear(){for(const r of others.values())drop(r);others.clear();rows.clea
 function text(t){
  if(t==='q')return;let m;try{m=JSON.parse(t)}catch{return}
  if(m.t==='w'){me={id:m.me.id,n:m.me.n,c:m.me.c};tries=0;joinedAt=now();protectUntil=now()+5000;sentKey='';
-  for(const r of others.values())drop(r);others.clear();rows.clear();m.all.forEach(add);status('','ok');list()}
+  for(const r of others.values())drop(r);others.clear();rows.clear();m.all.forEach(add);status('','ok');list();if(MAP51.own.length||MAP51.line.length)api.marked()}
  else if(m.t==='+'){const had=others.has(m.p.id);add(m.p);if(!had&&!m.back)say(m.p.n,m.p.c,'въехал в город');list()}
  else if(m.t==='c'){const mine=m.id===me?.id,r=mine?me:others.get(m.id);if(mine)clearTimeout(waiting);if(r)say(r.n,r.c,null,String(m.m).slice(0,400))}
+ else if(m.t==='m'){const r=others.get(m.id);if(r)setMarks(r,m)}
  else if(m.t==='-'){const r=others.get(m.id);if(r){others.delete(m.id);rows.delete(m.id);drop(r);say(r.n,r.c,'уехал из города');api.others=others.size;list()}}
 }
 function add(p){
  if(p.id===me?.id)return;let r=others.get(p.id);
  if(!r)others.set(p.id,r={id:p.id,buf:[],off:null,jit:20,at:now(),muted:false,ghost:true,budget:3.2,apart:0,wheel:0,flags:0,talk:0});
- r.n=String(p.n).slice(0,32);r.c=/^#[0-9a-f]{6}$/i.test(p.c)?p.c:'#ffffff';r.rgb=parseInt(r.c.slice(1),16);api.others=others.size;return r}
-function drop(r){r.label?.kill();r.label=null;r.snd?.kill();r.snd=null;voice.forget(r.id)}
+ r.n=String(p.n).slice(0,32);r.c=/^#[0-9a-f]{6}$/i.test(p.c)?p.c:'#ffffff';r.rgb=parseInt(r.c.slice(1),16);api.others=others.size;if(p.p||p.r)setMarks(r,p);return r}
+// Метки и маршруты: свои отправляются целиком после каждого изменения, чужие хранятся вместе с игроком.
+const points=(v,n)=>Array.isArray(v)?v.slice(0,n*2).reduce((a,x,i,s)=>{if(i%2&&isFinite(x)&&isFinite(s[i-1]))a.push([+s[i-1],+x]);return a},[]):[];
+function setMarks(r,m){api.fresh=true;r.pins=points(m.p,4);r.path=points(m.r,40)}
+let marking=0;
+api.marked=()=>{clearTimeout(marking);marking=setTimeout(()=>{if(on50&&ws?.readyState===1&&me?.id)ws.send(JSON.stringify({t:'m',p:MAP51.own.flat(),r:MAP51.line.flat()}))},250)};
+api.marks=()=>[...others.values()].filter(r=>r.pins?.length||r.path?.length).map(r=>({n:r.n,c:r.c,p:r.pins||[],r:r.path||[]}));
+api.color=()=>me?.c;
+function drop(r){api.fresh=true;r.label?.kill();r.label=null;r.snd?.kill();r.snd=null;voice.forget(r.id)}
 
 function packet(b){
  const v=new DataView(b),r=others.get(v.getUint8(1));if(!r)return;
@@ -102,7 +111,7 @@ const out=new DataView(new ArrayBuffer(29));
 function send(st,paused){
  if(!ws||ws.readyState!==1||!me?.id||!st)return;
  const t=now(),u=st.u||0;
- let f=(st.brake>.05?F.brake:0)|(blink<0?F.left:blink>0?F.right:0)|(beam?F.beam:0)|(horn?F.horn:0)|(paused?F.pause:0)|(u<-.4?F.back:0);
+ let f=(st.brake>.06||st.hand>.4?F.brake:0)|(C.dir===-1||C.dir===2?F.left:0)|(C.dir===1||C.dir===2?F.right:0)|(C.beam?F.beam:0)|(C.horn?F.horn:0)|(paused?F.pause:0)|(st.gear<0?F.back:0);
  const moving=!paused&&(abs(u)>.04||abs(st.v||0)>.04),key=f+'|'+(moving?'':round(st.x*50)+','+round(st.s*50)+','+round(st.body*200)+','+round((st.delta||0)*20));
  if(t-lastSent<(moving?97:key===sentKey?1e9:97))return;
  lastSent=t;sentKey=key;
@@ -116,7 +125,6 @@ api.push=(c,dt)=>{
  lastTick=now();car=c;
  if(jump&&hypot(c.x-jump[0],c.s-jump[1])>30)protectUntil=now()+5000;jump=[c.x,c.s];
  if(away&&hypot(c.x-away.x,c.s-away.y)>1){away=null;want=true;retryAt=0}
- if(blink){const d=abs(wrap(c.body-blinkYaw));blinkMoved=max(blinkMoved,d);if(blinkMoved>.75&&abs(c.delta||0)<.05)setBlink(0)}
  if(!others.size||!me?.id)return;
  const t=now(),dx=sin(c.body),dy=cos(c.body);
  for(const r of others.values()){
@@ -136,16 +144,10 @@ api.push=(c,dt)=>{
   const m=min(deep*.5,2.4*dt);c.x+=nx*m;c.s+=ny*m;
  }};
 
-// Свои огни: их читают фары, приборная панель и сама машина. Обе стрелки мигают в одном ритме.
-const lit=()=>now()%760<410;
-api.signals={get beam(){return beam},get left(){return blink<0&&lit()},get right(){return blink>0&&lit()}};
-
 // ───────── Рисование
 let G=null;
-api.attach=({T,world,batch,vehicle,mat})=>{
- const look=new T.ShaderMaterial({side:T.DoubleSide,uniforms:mat.uniforms,fragmentShader:mat.fragmentShader,
-  vertexShader:mat.vertexShader.replace('uniform vec2 wheel30;','attribute vec2 wheel31;').replace(/wheel30/g,'wheel31').replace('float row=C.w>10.5?','float row=C.w>9.5?')});
- const cars=batch(vehicle(0),40,look),spin=new T.InstancedBufferAttribute(new Float32Array(80),2);cars.mesh.geometry.setAttribute('wheel31',spin);
+function build3d({T,world,batch,vehicle}){
+ const near=batch(vehicle(0,true),14),far=batch(vehicle(0,false),40);
  // Блики фар и поворотники
  const N=260,quad=new T.InstancedBufferGeometry();
  quad.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));quad.setIndex([0,1,2,0,2,3]);
@@ -155,14 +157,14 @@ api.attach=({T,world,batch,vehicle,mat})=>{
   vertexShader:'attribute vec4 at;attribute vec3 tint;varying vec2 q;varying vec3 c;void main(){q=position.xy;c=tint;vec4 p=viewMatrix*vec4(at.xyz,1.);p.xyz+=normalize(-p.xyz)*.12;p.xy+=position.xy*at.w;gl_Position=projectionMatrix*p;}',
   fragmentShader:'varying vec2 q;varying vec3 c;void main(){float d=length(q);if(d>1.)discard;float g=pow(1.-d,2.4)+.9*smoothstep(.2,.0,d);gl_FragColor=vec4(c*g,g);}'}));
  glow.frustumCulled=false;glow.renderOrder=40;world.add(glow);
- G={T,world,cars,spin,glow,at,tint,n:0};
-};
+ G={T,world,near,far,glow,at,tint,n:0};
+}
 function flare(x,z,y,size,r,g,b){if(G.n>=G.at.count)return;G.at.setXYZW(G.n,x,z,-y,size);G.tint.setXYZ(G.n++,r,g,b)}
-function lamps(o,f,wc,t,mine){
+function lamps(o,f,wc,t){
  const sa=sin(o.a),ca=cos(o.a),put=(lx,ly,fw,s,r,g,b)=>flare(o.x+lx*ca+fw*sa,o.z+ly+fw*(o.p||0),o.y+fw*ca-lx*sa,s,r,g,b);
  const ex=wc.position.x-o.x,ey=-wc.position.z-o.y,d=hypot(ex,ey)||1,face=(ex*sa+ey*ca)/d;
- if(face>.05&&!mine){const k=face*face*(f&F.beam?1:.16),s=(f&F.beam?.8:.3)*(1+min(d,90)*.022);for(const x of [-.55,.55])put(x,.62,2.45,s,1.5*k,1.4*k,1.15*k)}
- if(f&(F.left|F.right)&&t%760<410){const x=f&F.left?-.8:.8;for(const w of [2.3,-2.4])if((w>0)===(face>0)||abs(face)<.45)put(x,.64,w,.42,1.7,.62,.04)}
+ if(face>.05){const k=face*face*(f&F.beam?1:.16),s=(f&F.beam?.8:.3)*(1+min(d,90)*.022);for(const x of [-.55,.55])put(x,.62,2.45,s,1.5*k,1.4*k,1.15*k)}
+ if(t%780<419)for(const [bit,x]of [[F.left,-.72],[F.right,.72]])if(f&bit)for(const w of [2.38,-2.42])if((w>0)===(face>0)||abs(face)<.45)put(x,.62,w,.3,1.3,.47,.03)
 }
 // Ник: табличка в самом мире, поэтому дома её закрывают.
 function makeLabel(r){
@@ -180,32 +182,31 @@ function makeLabel(r){
  return L}
 
 api.draw=(st,wc,mode)=>{
- if(!G)return;
+ if(!on50||!G)return;
  const t=now();G.n=0;
  if(!window.isReady)return;
- if(st.titleShot){if(stage!=='menu'){stage='menu';leave();beam=horn=false;setBlink(0)}G.cars.begin();G.cars.finish();G.glow.visible=false;return}
+ if(st.titleShot){if(stage!=='menu'){stage='menu';leave();peek()}empty();return}
  if(stage!=='drive'){stage='drive';jump=null;if(base){want=true;tries=0;retryAt=0;ask.value=nick();store.set(NAME_KEY,ask.value);status('Подключаюсь…','wait')}}
  const dt=clamp((t-lastDraw)/1000,0,.1);lastDraw=t;car=st;view=mode;
  if(want&&!ws&&t>=retryAt)connect();
- G.cars.begin();
+ G.near.begin();G.far.begin();
  const fov=2*Math.tan(wc.fov*PI/360);
  for(const r of others.values()){
   const o=sample(r,t);r.now=o;if(!o){if(r.label)r.label.m.visible=false;continue}
   const d=hypot(o.x-wc.position.x,o.y+wc.position.z);r.dist=hypot(o.x-st.x,o.y-st.s);
   r.wheel=(r.wheel-(r.flags&F.pause?0:o.u)*dt/.332)%(2*PI);
-  if(d<320){const i=G.cars.mesh.count;G.cars.add(o.x,o.y,o.z+.028,o.a,r.rgb,r.flags&F.brake?4.4:1.27,1,o.p,o.r);if(G.cars.mesh.count>i)G.spin.setXY(i,r.wheel,o.d||0);lamps(o,r.flags,wc,t)}
+  if(d<320){const f=r.flags,lit=t%780<419,bits=(lit&&f&F.left?1:0)+(lit&&f&F.right?2:0)+(f&F.back?4:0)+(f&F.brake?8:0);
+   (d<30&&G.near.mesh.count<14?G.near:G.far).add(o.x,o.y,o.z+.014,o.a,r.rgb,1.27,1,o.p,o.r,r.wheel,o.d||0,-1-bits);lamps(o,f,wc,t)}
   const seen=d<150&&d>1.2;
   if(seen){const L=r.label||(r.label=makeLabel(r)),talk=r.talk>t;L.text(r.n+talk+(r.flags&F.pause),r.n,talk,r.flags&F.pause);
    const h=max(.34,d*fov*.043);L.m.position.set(o.x,o.z+1.72+h*.55,-o.y);L.m.material.uniforms.size.value.set(h*512/96,h);L.m.material.uniforms.fade.value=clamp((150-d)/40,0,1);L.m.visible=true}
   else if(r.label)r.label.m.visible=false;
  }
- if(mode===1||mode===2)lamps({x:st.x,y:st.s,z:st.roadY||0,a:st.body,p:st.roadPitch||0},blink<0?F.left:blink>0?F.right:0,wc,t,true);
- // Снаружи приборной панели не видно, поэтому те же лампочки показаны рядом со скоростью.
- const S=api.signals,out3=mode>0;[S.left,S.beam,S.right].forEach((on,i)=>tell.children[i].classList.toggle('lit32',on));tell.hidden=!out3||!blink&&!beam;
- G.cars.finish();G.spin.needsUpdate=true;G.glow.visible=G.n>0;G.glow.geometry.instanceCount=G.n;G.at.needsUpdate=G.tint.needsUpdate=true;
+ G.near.finish();G.far.finish();G.glow.visible=G.n>0;G.glow.geometry.instanceCount=G.n;G.at.needsUpdate=G.tint.needsUpdate=true;
  send(st,false);audio.update(st,t);
 };
-api.paint=mode=>me?.id&&(mode===1||mode===2)?parseInt(me.c.slice(1),16):0x536883;
+function empty(){if(G){for(const m of [G.near,G.far]){m.begin();m.finish()}G.glow.visible=false}}
+api.paint=()=>me?.id&&stage==='drive'?parseInt(me.c.slice(1),16):undefined;
 
 // ───────── Точки на карте
 api.map=(q,px,py,heading,wide,W,H,st,S)=>{
@@ -224,24 +225,22 @@ api.map=(q,px,py,heading,wide,W,H,st,S)=>{
   q.restore()}
 };
 
-// ───────── Звуки: свой и чужой сигнал, глухой стук при касании. Моторы других игроков не звучат.
+// ───────── Звуки: чужой сигнал и глухой стук при касании. Свой сигнал звучит в самой игре. Моторы других игроков не звучат.
 const audio=(()=>{
- let ac=null,master=null,mine=null,noise=null;
+ let ac=null,master=null,noise=null;
  const silent=()=>document.getElementById('motor')?.getAttribute('aria-pressed')==='false';
  function wake(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C({latencyHint:'interactive'});master=ac.createGain();const lim=ac.createDynamicsCompressor();master.connect(lim);lim.connect(ac.destination);
    noise=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1}
   if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
  const node=(type,set)=>{const n=ac['create'+type]();for(const k in set)if(n[k] instanceof AudioParam)n[k].value=set[k];else n[k]=set[k];return n};
- function hornNode(to){const g=node('Gain',{gain:0}),f=node('BiquadFilter',{type:'lowpass',frequency:2300,Q:.8}),o=[405,508].map(h=>node('Oscillator',{type:'sawtooth',frequency:h}));for(const x of o){x.connect(f);x.start()}f.connect(g);g.connect(to);return {g,stop(){o.forEach(x=>x.stop());g.disconnect()}}}
  function build(){
   const pan=ac.createStereoPanner?node('StereoPanner',{}):node('Gain',{}),far=node('BiquadFilter',{type:'lowpass',frequency:2500});
-  far.connect(pan);pan.connect(master);const h=hornNode(far);
+  far.connect(pan);pan.connect(master);const h=C.hornNode(ac,far);
   return {pan,far,h,kill(){h.stop();pan.disconnect()}}}
  return {wake,silent,
   update(st,t){
    if(!ac||ac.state!=='running')return;const T0=ac.currentTime,off=silent()||document.hidden,inside=view===0||view===3;
    master.gain.setTargetAtTime(off?0:.75,T0,.05);
-   if(horn&&!mine)mine=hornNode(master);if(mine)mine.g.gain.setTargetAtTime(horn?(inside?.13:.2):0,T0,.012);
    for(const r of others.values()){
     const on=r.now&&r.flags&F.horn&&!(r.flags&F.pause)&&r.dist<170;
     if(on)r.beep=t;else if(!r.snd)continue;
@@ -292,8 +291,7 @@ function stopTalk(){voice.held=voice.open=false}
 
 // ───────── Интерфейс
 const css=document.createElement('style');css.textContent=`
-#launch32 #nick32{pointer-events:auto;cursor:text;box-sizing:border-box;width:min(386px,90vw);height:44px;margin-top:calc(10px - clamp(20px,5.5vh,70px));display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(120deg,#202934dc,#11151bd9);border:1px solid #ffffff38;border-radius:13px;box-shadow:0 6px 24px #0004;backdrop-filter:blur(15px);color:#bec6cf;font:400 14px system-ui;letter-spacing:0;text-transform:none;white-space:nowrap}
-html.handheld body.north.home #intro #launch32 #nick32{margin-top:calc(8px - clamp(10px,4vh,30px))}
+#launch32 #nick32{pointer-events:auto;cursor:text;box-sizing:border-box;width:min(386px,90vw);height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(120deg,#202934dc,#11151bd9);border:1px solid #ffffff38;border-radius:13px;box-shadow:0 6px 24px #0004;backdrop-filter:blur(15px);color:#bec6cf;font:400 14px system-ui;letter-spacing:0;text-transform:none;white-space:nowrap}
 #nick32:focus-within{border-color:#b1dff2ad}
 #nick32 input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:500 16px system-ui;padding:0 0 0 14px;user-select:text;-webkit-user-select:text}
 #nick32 input::placeholder{color:#8a95a1;font-weight:400}
@@ -323,14 +321,11 @@ html.handheld body.north.home #intro #launch32 #nick32{margin-top:calc(8px - cla
 #hud:has(.wide) #chat32{display:none}
 .handheld #chat32 input{font-size:16px;height:30px}.handheld #chat32.open32{top:12px;bottom:auto!important;width:min(420px,60vw);z-index:20}.handheld #chat32.open32 .log32{max-height:26vh!important}
 #hud:has(.wide) #net32{display:none}
-#tell32{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:18px;display:flex;gap:9px}.handheld #tell32{display:none}#tell32[hidden]{display:none}#tell32 i{width:24px;height:24px;opacity:.16}#tell32 svg{width:24px;height:24px;position:static;fill:none;stroke:currentColor;stroke-width:2}#tell32 .lit32{opacity:1;color:#4df07e;filter:drop-shadow(0 0 5px #35f06a)}#tell32 .lit32:nth-child(2){color:#6aa8ff;filter:drop-shadow(0 0 5px #3f8cff)}
-#pad32{display:none;position:absolute;z-index:4;right:var(--gutter,14px);top:clamp(54px,15vh,90px);gap:7px;pointer-events:none}
-#pad32 button{pointer-events:auto;touch-action:none;width:42px;height:42px;padding:0;border-radius:50%;background:#161f2ab8;border:1px solid #ffffff38;color:#fff}#pad32 svg{width:19px;height:19px}
-#pad32 button.on32{background:#e3862b}#pad32 button[data-k=mic].on32{background:#d8433d}
-.handheld #pad32{display:flex}.handheld #net32 .mic32{display:none}
+#pad50 .mic32.on32{background:#d8433d}body:not(.multi50) :is(#net32,#chat32,#nick32,#pad50 .mic32){display:none!important}
+.handheld #net32 .mic32{display:none}
 @media(max-height:540px){#launch32 #nick32{height:36px}}
 @media(max-height:510px),(max-width:690px){#net32{left:12px;top:50px;font-size:12px;width:190px}#net32 ul{max-height:30vh}#chat32{left:12px;width:200px;font-size:12px}}
-@media(max-width:560px){#pad32{top:46px;gap:5px}#pad32 button{width:40px;height:40px}}
+
 `;document.head.append(css);
 
 const box=el('label');box.id='nick32';const ask=document.createElement('input');ask.maxLength=16;ask.autocomplete='off';ask.spellcheck=false;
@@ -345,13 +340,8 @@ const bar=el('div','bar32'),chip=el('button'),dot=el('i','dot32 wait'),chipText=
 chip.type=mic.type='button';chip.append(dot,chipText);mic.innerHTML=svg('mic')+'<span>T</span>';
 bar.append(chip,mic);panel.append(bar,note,talkers,people);chat.id='chat32';chat.append(log,line);line.maxLength=200;line.autocomplete='off';line.enterKeyHint='send';people.hidden=true;note.hidden=true;
 chip.onclick=()=>{people.hidden=!people.hidden;list();chip.blur()};mic.onclick=()=>{toggleMic();mic.blur()};
-const tell=el('div');tell.id='tell32';tell.innerHTML='<i>'+svg('left')+'</i><i>'+svg('beam')+'</i><i>'+svg('right')+'</i>';
-const pad=el('div');pad.id='pad32';const keysPad={};
-for(const [k,title]of [['mic','Голос'],['horn','Сигнал'],['beam','Дальний свет'],['left','Левый поворотник'],['right','Правый поворотник']]){const b=el('button');b.type='button';b.dataset.k=k;b.innerHTML=svg(k);b.name=title;keysPad[k]=b;pad.append(b);
- const set=on=>{audio.wake();if(k==='horn')horn=on;else if(k==='beam')beam=on;else if(on&&k==='mic')toggleMic();else if(on)setBlink(k==='left'?-1:1);buttons()};
- b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)};b.onpointerup=b.onpointercancel=()=>set(false)}
-function buttons(){const on=voice.live;mic.classList.toggle('on32',on);mic.querySelector('span').textContent=voice.open?tr('Вкл.'):'T';keysPad.mic.classList.toggle('on32',on);keysPad.horn.classList.toggle('on32',horn);keysPad.beam.classList.toggle('on32',beam);keysPad.left.classList.toggle('on32',blink<0);keysPad.right.classList.toggle('on32',blink>0)}
-function setBlink(v){blink=blink===v?0:v;blinkYaw=car?.body||0;blinkMoved=0;buttons()}
+const padMic=el('button','mic32');padMic.type='button';padMic.innerHTML=svg('mic');padMic.onpointerdown=e=>{e.preventDefault();audio.wake();toggleMic()};
+function buttons(){const on=voice.live;mic.classList.toggle('on32',on);mic.querySelector('span').textContent=voice.open?tr('Вкл.'):'T';padMic.classList.toggle('on32',on)}
 let state=['','wait'],flashAt=0;
 function status(s,kind){state=[s,kind];flashAt++;dot.className='dot32 '+(kind==='ok'?'':kind);note.textContent=tr(s);note.hidden=!s||kind==='ok';list()}
 function flash(s){note.textContent=tr(s);note.hidden=false;const k=++flashAt;setTimeout(()=>{if(k===flashAt)status(...state)},4200)}
@@ -367,7 +357,7 @@ function sendLine(){
  ws.send(JSON.stringify({t:'c',m:s}));clearTimeout(waiting);waiting=setTimeout(()=>{if(!line.value)line.value=s;flash('Сообщение не отправлено. Подождите пару секунд')},4000)}
 line.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();sendLine();line.blur()}else if(e.key==='Escape'){e.preventDefault();line.blur()}});
 line.addEventListener('keypress',e=>e.stopPropagation());
-line.onfocus=()=>{horn=beam=false;buttons();chat.classList.add('open32');log.scrollTop=1e9};
+line.onfocus=()=>{C.release();chat.classList.add('open32');log.scrollTop=1e9};
 line.onblur=()=>{chat.classList.remove('open32');log.scrollTop=1e9};
 addEventListener('pointerdown',e=>{if(e.target!==line&&!log.contains(e.target))line.blur()},true);
 // Чат стоит прямо над плеером и растёт вверх, не заходя на список игроков.
@@ -389,7 +379,7 @@ function jumpTo(id){
  const r=others.get(id),o=r?.buf.at(-1);if(!o||cooling())return;
  const busy=[...others.values()].filter(p=>p!==r&&p.buf.length).map(p=>p.buf.at(-1));
  if(!window.testCity?.jump?.({x:o.x,y:o.y,z:o.z,a:o.a},busy))return flash('Рядом с игроком нет свободного места на дороге');
- jumped=now();protectUntil=now()+5000;setBlink(0);list()}
+ jumped=now();protectUntil=now()+5000;list()}
 
 const rows=new Map(),put=(e,s)=>{if(e.textContent!==s)e.textContent=s};
 function row(id,r,self){
@@ -409,7 +399,7 @@ const allEars=el('li'),earText=el('span'),earButton=el('button');earText.style.c
 earButton.onclick=()=>{earButton.blur();voice.deaf=!voice.deaf;store.set(DEAF_KEY,voice.deaf?'off':'on');list()};
 const nobody=el('li');
 function list(){
- put(chipText,me?.id?tr('В городе')+': '+(others.size+1):tr('Общий мир'));
+ put(chipText,me?.id?tr('В городе')+': '+(others.size+1):tr('Мультиплеер'));
  if(people.hidden)return;
  const all=me?.id?[row('me',me,true),...[...others.values()].map(r=>row(r.id,r)),allEars]:[nobody];
  put(nobody,tr('Нет соединения'));put(earText,tr(voice.deaf?'Голоса выключены':'Голоса включены'));
@@ -423,40 +413,40 @@ function speaking(){
 let seen=['',''],again=0;
 function counted(s,cls,n){seen=[s,cls,n];count.className=cls;count.textContent=s?tr(s)+(n?': '+n:''):''}
 async function peek(){
- if(!base)return counted('одиночная игра','off');
- try{const r=await fetch(base+'/online',{signal:AbortSignal.timeout?.(8000)}),n=(await r.json()).online;counted(n?'онлайн':'город пока пуст','',n)}
- catch{counted('сервер недоступен','off');clearTimeout(again);again=setTimeout(()=>{if(stage==='menu')peek()},8000)}}
+ clearTimeout(again);if(!on50)return;
+ if(!base)return counted('адрес сервера не указан','off');
+ try{const r=await fetch(base+'/online',{signal:AbortSignal.timeout?.(8000)}),n=(await r.json()).online;if(on50)counted(n?'онлайн':'город пока пуст','',n)}
+ catch{if(!on50)return;counted('сервер недоступен','off');clearTimeout(again);again=setTimeout(()=>{if(stage==='menu')peek()},8000)}}
 function words(){
  nickText.textContent=tr('Ник');ask.placeholder=tr('Любое имя');ask.setAttribute('aria-label',tr('Ник'));counted(...seen);
  chip.title=tr('Кто в городе');mic.title=tr('Голос: удерживайте T или нажмите, чтобы оставить микрофон включённым');
- for(const b of pad.children)b.setAttribute('aria-label',tr(b.name));
+ padMic.setAttribute('aria-label',tr('Голос'));
  line.placeholder=tr(document.documentElement.classList.contains('handheld')?'Написать в чат':'Enter — написать в чат');line.setAttribute('aria-label',tr('Чат'));
  note.textContent=tr(state[0]);buttons();list()}
-// Стартовое меню игры само вызывает menu() и подсказки клавиш.
-api.menu=start=>{start.append(box);const wait=setInterval(()=>{if(window.isReady){clearInterval(wait);peek()}},300)};
-api.hints=()=>base?[['↵','Чат'],['T','Голос'],['X','Сигнал'],['Q','Дальний свет']].map(([k,s])=>'<b>'+k+'</b><span>'+tr(s)+'</span>').join(''):'';
-function mount(){
- if(base){document.getElementById('hud')?.append(panel,chat,pad);document.getElementById('speedo')?.append(tell)}
- words();new MutationObserver(words).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- setInterval(()=>{if(stage==='menu'&&!document.hidden)peek()},60000);
-}
-document.readyState==='loading'?addEventListener('DOMContentLoaded',mount):mount();
+// Включение и выключение режима на главном экране. До первого включения слой не создаёт ни машин, ни соединений.
+let placed=false;
+api.mode=(on,kit)=>{
+ if(on&&!placed){placed=true;C.more.prepend(box);document.getElementById('hud').append(panel,chat);C.pad.prepend(padMic);new MutationObserver(words).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}
+ if(on&&!G&&kit)build3d(kit);
+ on50=on;stage='menu';
+ if(on){words();counted('','');peek()}else{clearTimeout(again);leave();empty()}};
+setInterval(()=>{if(on50&&stage==='menu'&&!document.hidden)peek()},60000);
 
 const typing=e=>e.target.closest?.('input:not([type=range]),textarea,select,dialog');
 addEventListener('keydown',e=>{
- audio.wake();
+ if(!on50)return;audio.wake();
  if(!base||stage!=='drive'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||typing(e)||document.getElementById('hud').hidden&&!document.getElementById('pause').hidden)return;
  if(e.code==='Enter'||e.code==='NumpadEnter'){if(chat.hidden||!line.offsetParent)return;line.focus()}
- else if(e.code==='KeyX')horn=true;else if(e.code==='KeyQ')beam=true;else if(e.code==='KeyT')hold(true);else if(e.code==='Comma')setBlink(-1);else if(e.code==='Period')setBlink(1);else return;
+ else if(e.code==='KeyT')hold(true);else return;
  e.preventDefault();buttons()});
-addEventListener('keyup',e=>{if(e.code==='KeyX')horn=false;else if(e.code==='KeyQ')beam=false;else if(e.code==='KeyT')hold(false);else return;buttons()});
-addEventListener('blur',()=>{horn=beam=false;voice.held=false;buttons()});
-addEventListener('pointerdown',()=>audio.wake(),{passive:true});
-setInterval(()=>{if(stage==='drive'&&base){speaking();layout()}},150);
+addEventListener('keyup',e=>{if(on50&&e.code==='KeyT')hold(false)});
+addEventListener('blur',()=>{if(on50){voice.held=false;buttons()}});
+addEventListener('pointerdown',()=>{if(on50)audio.wake()},{passive:true});
+setInterval(()=>{if(on50&&stage==='drive'&&base){speaking();layout()}},150);
 // Раз в полсекунды: пауза, список, проверка связи.
 setInterval(()=>{
- if(stage!=='drive'||!base)return;const t=now();
- if(t-lastDraw>api.stall){horn=beam=false;audio.quiet();send(car,true)}
+ if(!on50||stage!=='drive'||!base)return;const t=now();
+ if(t-lastDraw>api.stall){audio.quiet();send(car,true)}
  if(want&&!ws&&t>=retryAt)connect();
  if(!people.hidden)list();
 },500);
