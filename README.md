@@ -229,6 +229,10 @@ Ctrl+Z (на Mac также ⌘Z) отменяет изменения пинов
 
 Внешний вид театра сверялся с [фотографией главного фасада и фонтана](https://commons.wikimedia.org/wiki/File:Navoi_opera_2023_cr.png). Для жилых кварталов использованы карта улиц и доступные уличные виды на Яндекс Картах, включая [Себзар](https://yandex.uz/maps/10335/tashkent/geo/sebzor_ko_chasi/1522492418/), [Джангох](https://yandex.uz/maps/10335/tashkent/house/jangoh_dahasi_2b/YkAYdAJgS0IFQFprfX9ycXxhYQ%3D%3D/?lang=ru) и [Лабзак](https://yandex.uz/maps/10335/tashkent/house/labzak_dahasi_33/YkAYdAFgTkYAQFprfX9zdHxnZQ%3D%3D/?lang=ru). В игру не встроены фотографии этих улиц. Реконструкция сочетает данные о контурах застройки с вариациями архитектуры по районам.
 
+### Ориентиры для зон WIUT и улицы Шевченко
+
+Поправки к карте по зонам лежат в `zones.js`, ход работ — в `KETTU_PROGRESS.md`. Фасады семи зданий сделаны по фотографиям с Wikimedia Commons (CC BY-SA 4.0), сами фотографии в игру не встроены: [Bahor](https://commons.wikimedia.org/wiki/File:Bahor_restorani_binosi_1.jpg), [Дом фотографии](https://commons.wikimedia.org/wiki/File:Fotosuratlar_muzeyi.jpg), [«Средазуголь»](https://commons.wikimedia.org/wiki/File:Ilgarigi_Oybek_nomli_Oʻzbekiston_xalqlari_tarixi_muzeyi_binosi_01.jpg), [Музей искусств](https://commons.wikimedia.org/wiki/File:Museum_of_Arts_of_Uzbekistan_1.jpg), [Агентство дошкольного образования](https://commons.wikimedia.org/wiki/File:Maktabgacha_ta%27lim_agentligi_binosi.jpg), [управление железной дороги](https://commons.wikimedia.org/wiki/File:Temir_yoʻl_boshqarmasi_binosi.jpg), [Геологический музей](https://commons.wikimedia.org/wiki/File:Geologiya_va_minerologiya_xomashyolari_instituti_binosi.jpg).
+
 ### Ограничения
 
 Это художественная реконструкция зимней ночи. Высота и отделка зданий, освещение, расположение входов и вывесок приближённые. Для рядовой застройки используются повторяемые варианты фасадов. Рекламные макеты собраны для игры с использованием логотипов и фотографий с сайтов брендов. Точки установки щитов подобраны по геометрии дорог. Названия организаций могут устаревать. Игра не предназначена для навигации.

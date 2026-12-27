@@ -1195,7 +1195,7 @@ if(K.models){const X=-2473,Y=-1143,tones=[0xe8c9a0,0xd98f78,0xa9c4b4,0xe7dcae,0x
  for(let i=0;i<14;i++){const a=i*PI/7,r=56;lamp(X+r*cos(a),Y+r*sin(a),i%2)}}
 K.tools={wheel,beam,line,disc,hallOf,lamp};
 };
-window.OWN62=new Set([3029,2896,18115,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
+window.OWN62=new Set([3029,2896,18115,3478,2914,18096,2328,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
 // Runways and aprons as they are painted on the ground.
 window.RUNWAY62=function(q,type,p,box,apronAt){const {hypot,min,max,floor,round}=Math,n=p.length,way=()=>{q.beginPath();q.moveTo(p[0],p[1]);for(let j=2;j<n;j+=2)q.lineTo(p[j],p[j+1])};q.save();q.lineCap='butt';q.lineJoin='round';
  if(type==='apron'){way();q.closePath();q.fillStyle='#a2a2a3';q.fill();q.save();q.clip();q.strokeStyle='#83848655';q.lineWidth=.22;q.beginPath();const c=.99,s=.143;for(let i=-22;i<22;i++){const o=i*7.5,x=box[0]+48,y=box[1]+48,r=round((x*-s+y*c)/7.5)*7.5+o,t=round((x*c+y*s)/7.5)*7.5+o,u=x*c+y*s,v=-x*s+y*c;q.moveTo((u-80)*c-r*s,(u-80)*s+r*c);q.lineTo((u+80)*c-r*s,(u+80)*s+r*c);q.moveTo(t*c-(v-80)*s,t*s+(v-80)*c);q.lineTo(t*c-(v+80)*s,t*s+(v+80)*c)}q.stroke();q.restore();way();q.closePath();q.strokeStyle='#c9a43a';q.lineWidth=.3;q.stroke();q.restore();return}
@@ -1631,6 +1631,55 @@ own(18115,(R,b)=>{const H=b.H,brick=0xd2a562,pale=0xe2bd80,cx=775.7,cy=-613.6,r=
  const G=R.frame(cx,cy,1,0);G.up=.8;G.col(0,0,0,r,T,M.BRICK,brick,8);G.col(0,0,T-.55,r+.18,.55,M.BRICK,pale,8,{R:r+.75});ring(R,cx,cy,T,T+.12,r+.75,.05,M.SNOW,0xdfe5ee,.1,8);prop32(cx,cy,r-.3);
  for(let k=0;k<8;k++){const a=(k+.5)*PI/4,x=cx+cos(a)*r*.924,y=cy+sin(a)*r*.924;if(E.insideCity(x+cos(a)*2,y+sin(a)*2,b.p))continue;const F=R.frame(x,y,-sin(a),cos(a)),W=r*.765;F.up=.85;F.smooth=1;F.win(0,1,1.7,2.9,M.ARCH,pale,.8,.05);F.win(0,5.5,1.2,1.9,M.ARCH,pale,.5,.05);F.win(0,9.3,1.5,3.3,M.ARCH,pale,.75,.05);for(const z of [4.6,8.6])F.B(0,0,z,W,.18,.26,M.BRICK,pale,{snow:false});if(fine)for(let u=-W/2+.35;u<W/2;u+=.75)F.B(u,0,T-1.1,.3,.34,.55,M.BRICK,pale,{snow:false})}});
 newWalls.add(18115);
+
+// ---- zone m1-m1: Museum of Arts, Preschool Education Agency, railway head office, Geology Museum -------------
+own(3478,(R,b)=>{const low0=6,T=18,stone=0x7f8486,pale=0xd8d0c2,rib=0xb49a80,cx=333.5,cy=-1204.5;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.6);F.W(0,0,L,low0,M.GRANITE,stone);F.B(0,-.3,low0-.35,L,.55,.35,M.STONE,0x9a9d9c)}
+ realRoof(R,b.p,null,low0);
+ // the cube: eight tall bays of green glass on each side, small arches under a pale crown
+ for(let k=0;k<4;k++){const a=k*PI/2,c=cos(a),s=sin(a),nx=.77*c-.638*s,ny=.638*c+.77*s,w=k%2?37:39,d=k%2?19.5:18.5,F=R.frame(cx,cy,-ny,nx);F.up=.95;F.smooth=1;const n=8,q=(w-1)/n;
+  F.W(0,low0,w,T-low0,M.STONE,pale,d);for(let i=0;i<n;i++){const u=(i+.5)*q-(w-1)/2;F.W(u,low0+.4,q-.75,8.2,M.FLAT,0xb4dcd6,d+.06,{up:1.7});if(fine)for(let z=low0+1.7;z<low0+8.4;z+=1.35)F.W(u,z,q-.75,.07,M.METAL,0x4f7772,d+.09);F.W(u,low0+.4,.09,8.2,M.METAL,0x4f7772,d+.09);F.win(u,low0+9.35,q-1.3,1.25,M.ARCH,pale,.45,d+.35)}
+  for(let i=0;i<=n;i++)F.B(i*q-(w-1)/2,d,low0,.55,.45,8.9,M.STONE,rib,{snow:false});F.B(0,d-.2,low0+8.9,w+.6,.5,T-low0-8.9,M.STONE,pale)}
+ {const F=R.frame(cx,cy,-.638,.77);R.quad(F.at(-19.5,-19.5,T),F.at(19.5,-19.5,T),F.at(19.5,19.5,T),F.at(-19.5,19.5,T),[0,0],[1,1],M.SNOW,0xdfe5ee)}
+ // entrance under a granite slab with the name
+ const e=b.E.reduce((m,q)=>hypot(q.x-352,q.y+1169)<hypot(m.x-352,m.y+1169)?q:m),F=FR(R,e,.9),W=e.L-1.5;
+ F.W(0,.1,W-1.5,3.5,M.DARK,0x1b2023,.08);F.W(0,.1,6.5,3.1,M.SHOP,iron,.12,{p:1,q:3.1,seed:.8});for(const s of [-1,1]){F.B(s*(W/2-.5),0,0,1,3,3.7,M.GRANITE,stone,{back:1,snow:false});const [x,y]=F.at(s*3.9,2,0);F.B(s*3.9,1.5,0,.8,.8,3.7,M.STONE,0xaaa79f,{back:1,snow:false});prop32(x,y,.5,0,0,'pole')}
+ F.B(0,-.5,3.7,W+1,4.2,2.7,M.GRANITE,0x969a9b);text(R,F,'O‘ZBEKISTON DAVLAT SAN’AT MUZEYI',0,4.65,.85,3.75,0xf2f4f2,{max:W-1,glow:1.5,font:1});strip(F,0,3.62,W-2,2.6,warm,.05,1.8)});
+
+own(2914,(R,b)=>{const H=b.H,wall=0xe2d69c,trim=0xeee6bf,black=0x3a3d3c;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.8),n=max(1,round(L/3.4)),w=L/n,main=hypot(e.x-331,e.y+963.8)<3;
+  F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.16,1.1,M.GRANITE,black,{snow:false});F.B(0,0,H-2,L,.18,.22,M.STONE,trim,{snow:false});F.B(0,-.1,H-.75,L,.95,.75,M.STONE,trim);if(L<3)continue;if(fine)for(let u=-L/2+.5;u<L/2;u+=1.1)F.B(u,0,H-1.15,.4,.55,.38,M.STONE,trim,{snow:false});
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;for(let k=0;k<4;k++){if(main&&abs(u)<2.4&&k<2)continue;F.win(u,1.7+k*3.45,1.55,1.85,M.WINM,trim,rnd(e.x+i*3,k+e.y)*.85,.05)}if(i&&L>8)F.B(w*i-L/2,0,1.1,.6,.24,H-3,M.STONE,trim,{snow:false})}
+  if(!main)continue;
+  const D=3.2,W=13.4,T=H-.4;for(let i=0;i<4;i++)F.B(0,0,0,W+1.6-i*.4,D+1.6-i*.4,.17*(i+1),M.GRANITE,0x6b6a64,{snow:false});
+  for(const u of [-5.9,-2.6,2.6,5.9]){const [x,y]=F.at(u,D-.6,0);prop32(x,y,.7,0,0,'pole');F.B(u,D-1.35,.68,1.6,1.5,1,M.STONE,trim,{back:1,snow:false});F.col(u,D-.6,1.68,.6,T-3.9,M.STONE,trim,n0,{R:.5});F.B(u,D-1.35,T-2.25,1.5,1.45,.75,M.STONE,trim,{back:1,snow:false})}
+  F.win(0,1.1,2.6,4.6,M.ARCH,0x9a5a42,.9,.12);F.W(0,.7,1.8,2.9,M.WOOD,0x6d2f22,.2);
+  F.B(0,0,T-1.5,W+1,D+.4,1.7,M.STONE,wall,{snow:false});F.B(0,0,T+.2,W+2,D+.9,.35,M.STONE,trim);pediment(R,F,0,W+1.8,T+.55,3.4,D+.7,M.STONE,wall,trim,1);
+  {const c=F.at(0,D+.8,T+1.75),q=(r,a)=>[c[0]+r*sin(a)*F.at(1,0,0)[0]-r*sin(a)*F.at(0,0,0)[0],c[1]+r*sin(a)*(F.at(1,0,0)[1]-F.at(0,0,0)[1]),c[2]+r*cos(a)];for(let i=0;i<14;i++)R.quad(q(.75,(i+1)*PI/7),q(.75,i*PI/7),c,c,[0,0],[1,1],M.GOLD,0xd6a63c,1.3)}
+  text(R,F,'MAKTABGACHA TA’LIM AGENTLIGI',0,T-1.05,.85,D+.46,0xffd36a,{max:W-.4,glow:2});const [x,y]=F.at(0,.6,0);const G=R.frame(x,y,1,0);G.up=.5;G.col(0,0,T+3.6,.06,4,M.METAL,0xdfe3e6,6);for(let k=0;k<3;k++)both(R,F.at(.06,.6,T+7.4-k*.4),F.at(1.9,.75,T+7.4-k*.4),F.at(1.9,.75,T+7-k*.4),F.at(.06,.6,T+7-k*.4),M.FLAT,UZ[k],1.2)}
+ flatRoof(R,b,H)});
+
+own(18096,(R,b)=>{const H=b.H,wall=0xeec795,trim=0xf4f2ec,red=0x4d3634;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.8),n=max(1,round(L/3.9)),w=L/n,main=L>65&&e.ty<0;
+  F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.2,3.7,M.BRICK,red,{snow:false});F.B(0,0,3.7,L,.3,.28,M.STONE,trim);F.B(0,0,8.05,L,.16,.2,M.STONE,trim,{snow:false});F.B(0,-.1,H-.6,L,.9,.6,M.STONE,trim);if(L<3)continue;
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2,s=rnd(e.x+i*3,e.y);if(!main||abs(u)>8.6)F.win(u,1.1,1.6,2,M.WINM,trim,s*.8,.24);F.win(u,4.8,1.7,2.5,M.WINM,trim,rnd(s,3)*.85,.06);F.win(u,9.1,1.7,2.9,M.ARCH,trim,rnd(s,5)*.85,.06);if(fine){F.B(u,0,7.42,.5,.24,.5,M.STONE,trim,{snow:false});if(s<.45)F.B(u+.9,0,8.35,.8,.34,.55,M.METAL,0xdedfdc)}}
+  if(!main)continue;
+  // glazed vestibule with a shallow gable, the railway emblem and the name
+  const W=15,D=2.6;F.B(0,0,0,W,D,3.5,M.STONE,0xeadfb8,{snow:false});F.W(0,.15,3.2,3,M.DARK,0x2b241c,D+.06);for(const u of [-5.6,-2.9,2.9,5.6])F.win(u,.6,1.8,2.4,M.WINM,0x8b7440,.85,D+.06);for(const u of [-7,-4.2,-1.75,1.75,4.2,7])F.B(u,D,.1,.4,.25,3.3,M.STONE,trim,{snow:false});
+  F.B(0,0,3.5,W+1.4,D+.8,1.05,M.STONE,0xd9ae86);pediment(R,F,0,9,4.5,1.5,D+.75,M.STONE,0xeadfb8,0xd9ae86,1);text(R,F,'O‘ZBEKISTON TEMIR YO‘LLARI',0,3.68,.68,D+.86,0xffe7a8,{max:W-1.5,glow:1.7});
+  for(const [r,c,d] of [[.55,0xd8dde0,.92],[.42,0x20242a,.95]]){const o=F.at(0,D+d,5.15),t=F.at(1,D+d,5.15);for(let i=0;i<12;i++){const q=a=>[o[0]+(t[0]-o[0])*r*sin(a),o[1]+(t[1]-o[1])*r*sin(a),o[2]+r*cos(a)];R.quad(q((i+1)*PI/6),q(i*PI/6),o,o,[0,0],[1,1],M.FLAT,c,1)}}}
+ realRoof(R,b.p,window.TASH.world[12][18096],H);for(const y of window.TASH.world[12][18096])for(const e of realEdges(y,true)){const F=FR(R,e,.5);F.W(0,0,e.L,H,M.PLASTER,wall);for(let i=0;i<floor(e.L/4);i++)for(let k=0;k<3;k++)F.win((i+.5)*e.L/floor(e.L/4)-e.L/2,1.2+k*4,1.5,2,M.WINM,trim,rnd(i,k)*.8,.05)}});
+
+own(2328,(R,b)=>{const H=b.H,wall=0xf0cd8f,trim=0xf5f4f0,red=0x5f413b;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,.8),n=max(1,round(L/3.5)),w=L/n,main=L>30&&e.tx>-.9&&e.ty<0&&e.x<255;
+  F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.18,4,M.BRICK,red,{snow:false});F.B(0,0,4,L,.28,.25,M.STONE,trim);F.B(0,-.1,H-.7,L,.95,.7,M.STONE,trim);if(L<3)continue;
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;for(let k=0;k<3;k++)F.win(u,[1.3,4.9,8.9][k],1.65,[2.1,2.7,2][k],M.WINM,trim,rnd(e.x+i*3,k+e.y)*.85,.22)}
+  if(!main)continue;
+  // portico of five tall white piers under a pediment
+  const u0=5.5,W=17.6,D=1.7;for(let i=0;i<5;i++)F.B(u0+(i-2)*4,0,0,1.25,D,H+.4,M.STONE,trim,{snow:false});F.B(u0,0,H+.4,W+.6,D+.3,1.1,M.STONE,trim,{snow:false});if(fine)for(let u=-W/2+.4;u<W/2;u+=.8)F.B(u0+u,D+.3,H+1.05,.35,.3,.35,M.STONE,trim,{snow:false});F.B(u0,0,H+1.5,W+1.4,D+.8,.3,M.STONE,trim);pediment(R,F,u0,W+1.2,H+1.8,2.7,D+.6,M.STONE,trim,trim,1);
+  F.W(u0+2,.2,1.9,3.3,M.WOOD,0x33221a,.3);text(R,F,'GEOLOGIYA MUZEYI',u0,H+.62,.7,D+.36,0x7a5a2a,{max:W-2,glow:1.2})}
+ flatRoof(R,b,H)});
+newWalls.add(2328);
 
 // ---- facades: end-wall mosaics in the Tashkent manner (own patterns), roof furniture, icicles, pipes ----------------
 const PAL=[[0x1f6f96,0xf1e7cf,0xc8693f,0xe3b04a,0x174a63],[0xa8553a,0xf3e6c8,0x2a8f97,0xe8b956,0x6d3325],[0x2f8f86,0xf5efdc,0xd98a3c,0x2a5f8f,0x1c5852],[0xc79a55,0xfaf2de,0x8c3f2c,0x2f7f95,0x7d5a2a],[0x33518f,0xf2ead6,0xd9a440,0xb5523f,0x22345f]];
