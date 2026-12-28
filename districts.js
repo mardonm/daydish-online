@@ -1195,7 +1195,7 @@ if(K.models){const X=-2473,Y=-1143,tones=[0xe8c9a0,0xd98f78,0xa9c4b4,0xe7dcae,0x
  for(let i=0;i<14;i++){const a=i*PI/7,r=56;lamp(X+r*cos(a),Y+r*sin(a),i%2)}}
 K.tools={wheel,beam,line,disc,hallOf,lamp};
 };
-window.OWN62=new Set([3029,2896,18115,3478,2914,18096,2328,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
+window.OWN62=new Set([1437,132,82,3543,2093,3029,2896,18115,3478,2914,18096,2328,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
 // Runways and aprons as they are painted on the ground.
 window.RUNWAY62=function(q,type,p,box,apronAt){const {hypot,min,max,floor,round}=Math,n=p.length,way=()=>{q.beginPath();q.moveTo(p[0],p[1]);for(let j=2;j<n;j+=2)q.lineTo(p[j],p[j+1])};q.save();q.lineCap='butt';q.lineJoin='round';
  if(type==='apron'){way();q.closePath();q.fillStyle='#a2a2a3';q.fill();q.save();q.clip();q.strokeStyle='#83848655';q.lineWidth=.22;q.beginPath();const c=.99,s=.143;for(let i=-22;i<22;i++){const o=i*7.5,x=box[0]+48,y=box[1]+48,r=round((x*-s+y*c)/7.5)*7.5+o,t=round((x*c+y*s)/7.5)*7.5+o,u=x*c+y*s,v=-x*s+y*c;q.moveTo((u-80)*c-r*s,(u-80)*s+r*c);q.lineTo((u+80)*c-r*s,(u+80)*s+r*c);q.moveTo(t*c-(v-80)*s,t*s+(v-80)*c);q.lineTo(t*c-(v+80)*s,t*s+(v+80)*c)}q.stroke();q.restore();way();q.closePath();q.strokeStyle='#c9a43a';q.lineWidth=.3;q.stroke();q.restore();return}
@@ -1212,7 +1212,7 @@ window.RUNWAY62=function(q,type,p,box,apronAt){const {hypot,min,max,floor,round}
   q.strokeStyle='#2b303455';q.lineWidth=2.2;q.beginPath();for(const u of [-4.6,4.6,-3,3]){q.moveTo(...F(u,260));q.lineTo(...F(u*.9,720))}q.stroke()}
  q.restore()};
 // Upper parts of old outlines that belong to buildings modelled anew.
-window.PART62=(p,bot)=>{const x=p[0],y=p[1];return [[-460,160,-370,330],[-1090,680,-980,770],[-930,1225,-820,1300],[-790,1190,-370,1700],[-975,2040,-740,2150]].some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])};
+window.PART62=(p,bot)=>{const x=p[0],y=p[1];return [[-460,160,-370,330],[-1090,680,-980,770],[-930,1225,-820,1300],[-790,1190,-370,1700],[-975,2040,-740,2150],[-1660,-215,-1500,-60]].some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])};
 window.MAGIC62=p=>{let x=0,y=0,s=0;const n=p.length/2-1;for(let k=0;k<n;k++){x+=p[2*k]/n;y+=p[2*k+1]/n;s+=p[2*k]*p[2*k+3]-p[2*k+2]*p[2*k+1]}return x>-2580&&x<-2275&&y>-1205&&y<-1005&&!(x<-2480&&y>-1060)&&Math.abs(s/2)>28};
 // ---------------------------------------------------------------------------
 // 6.2: bus stops, squares, parks and buildings modelled from photographs and panoramas.
@@ -1680,6 +1680,73 @@ own(2328,(R,b)=>{const H=b.H,wall=0xf0cd8f,trim=0xf5f4f0,red=0x5f413b;
   F.W(u0+2,.2,1.9,3.3,M.WOOD,0x33221a,.3);text(R,F,'GEOLOGIYA MUZEYI',u0,H+.62,.7,D+.36,0x7a5a2a,{max:W-2,glow:1.2})}
  flatRoof(R,b,H)});
 newWalls.add(2328);
+
+// ---- zone m2-0: UzA tower on Buyuk Turon, after photos of its west end (long sides partly by analogy) ---------------
+own(1437,(R,b)=>{const H=b.H,wall=0xf1efe6,line=0xb9b7ae,dark=0x2b2f33;
+ const mark=(F,u,z,d,a,r,q,w)=>{const p=(k,s)=>F.at(u+k*sin(a)+s*cos(a),d,z+k*cos(a)-s*sin(a));R.quad(p(r,-w),p(r,w),p(q,w),p(q,-w),[0,0],[1,1],M.FLAT,dark,.8)};
+ const clock=(F,u,z,d,s)=>{for(let i=0;i<12;i++)mark(F,u,z,d,i*PI/6,s*.72,s,i%3?.09:.2);mark(F,u,z,d,1.9,0,s*.55,.17);mark(F,u,z,d,.35,0,s*.85,.12)};
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,1.1);F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.15,1.2,M.GRANITE,0x6b4a40,{snow:false});F.B(0,-.1,H,L,.35,.9,M.STONE,wall);
+  if(L<30){if(fine)for(let z=4;z<H;z+=3.1)F.W(0,z,L,.07,M.FLAT,line,.03);continue}
+  // long sides: close vertical ribs with narrow lights between them
+  const n=round(L/1.9),w=L/n;for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;F.B(w*i-L/2,0,13,.55,.6,H-13,M.STONE,wall,{snow:false});if(!low)for(let k=0;k<15;k++){const s=rnd(e.x+i*3,k*7+e.y);F.W(u,14+k*3.2,w-.75,1.9,s<.2?M.LIGHT:M.DARK,s<.2?0xffd9a0:0x232a31,.06,{up:s<.2?.5:.7})}else F.W(u,14,w-.75,H-16,M.DARK,0x343b42,.06)}
+  F.B(0,0,12.2,L,.7,.8,M.STONE,wall,{snow:false});for(let i=0;i<floor(L/4);i++)F.win((i+.5)*L/floor(L/4)-L/2,2.2,1.4,2.6,M.WINM,wall,rnd(i,e.x)*.7,.06)}
+ // west end on Buyuk Turon: stepped shaft, clock cube, balconies on the recessed corner
+ const W=b.E.filter(e=>e.x<-319&&e.L>5).sort((p,q)=>q.L-p.L),e=W[0],F=FR(R,e,1.15),k=F.at(1,0,0)[1]>F.at(0,0,0)[1]?1:-1;
+ F.B(k*.9,0,0,6.6,1.6,H-1.4,M.PLASTER,wall,{snow:false});F.B(k*.9,0,10.5,6.7,1.68,.18,M.METAL,line,{snow:false});F.B(k*.9,0,H-6.2,6.7,1.68,.18,M.METAL,line,{snow:false});if(fine)for(let z=2.5;z<H-2;z+=2.05)F.W(k*.9,z,6.6,.06,M.FLAT,line,1.63);
+ F.B(0,-7.6,H-1.4,9.6,10.4,7.6,M.PLASTER,0xf6f4ec);if(fine)for(let z=H+.4;z<H+6;z+=1.55)F.W(0,z,9.6,.06,M.FLAT,line,2.83);clock(F,0,H+2.5,2.9,2.9);
+ // the other clock faces south, along the street
+ {const o=F.at(-k*4.8,-2.4,0),q=F.at(-k*5.8,-2.4,0);for(const g of [1,-1]){const G=R.frame(o[0],o[1],-g*e.ty,g*e.tx),t=G.at(0,1,0);G.up=1.1;if((t[0]-o[0])*(q[0]-o[0])+(t[1]-o[1])*(q[1]-o[1])>0)clock(G,0,H+2.5,.08,2.9)}}
+ const c=W[1],C=FR(R,c,1.1);for(let i=0;i<7;i++){const z=H-2.2-i*2.5;C.B(0,0,z,c.L+2.6,1.7,1.15,M.PLASTER,wall);for(const u of [-c.L/2-.6,0,c.L/2-.3])C.B(u,0,z-1.35,.35,1.1,1.35,M.STONE,wall,{snow:false})}
+ C.B(0,-1,H+.9,c.L,1,3.1,M.PLASTER,wall);text(R,C,'UzA',0,H+1.2,2.3,.1,0x2f55c8,{max:c.L-.6,glow:2.2});
+ {const [x,y]=F.at(0,-9.5,0),G=R.frame(x,y,1,0);G.up=.6;G.col(0,0,H+5,.35,6,M.METAL,0x9aa0a4,6,{R:.12});G.col(0,0,H+11,.12,.3,M.LIGHT,0xff2a18,6,{up:3})}
+ flatRoof(R,b,H)});
+newWalls.add(1437);
+
+// Central Exhibition Hall (1974): free-standing arcade of cotton-boll arches round a two-storey hall. No photo was available:
+// built from published descriptions (15 m, two floors, arcade on all sides, ornament on the wall); arch count is an estimate.
+own(132,(R,b)=>{const H=b.H,stone=0xe9e2d0,wall=0xd8c39c,blue=0x2f7f97;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const n=round(L/6.2),w=L/n,D=3.4,F=FR(R,e,.95),A=w/2-.45;
+  F.off=0;R.quad(F.at(-L/2+D,-D,0),F.at(L/2-D,-D,0),F.at(L/2-D,-D,H-1),F.at(-L/2+D,-D,H-1),[0,0],[L-2*D,H-1],M.PLASTER,wall,.8);
+  F.W(0,.35,L-2*D-1,4.6,M.SHOP,iron,-D+.06,{p:1,q:4.6,seed:.7});F.W(0,6,L-2*D-1,5.4,M.LATTICE,blue,-D+.06,{p:(L-2*D-1)/1.8,q:3});F.B(0,-D,0,L,D+.5,.35,M.GRANITE,0x8d877c);
+  F.B(0,-D,H-1.6,L,D+.35,1.6,M.STONE,stone);strip(F,0,.42,L-2*D,-D+.5,warm,.05,1.4);
+  // boll arch: bulging shoulders that close to a point
+  const P=t=>[A*(t<.35?1:t<.55?1+.05*sin((t-.35)*PI/.2):cos((t-.55)/.45*PI/2)**.8),(t<.35?t/.35*7.2:t<.55?7.2+(t-.35)/.2*2.6:9.8+(t-.55)/.45*3)],m=low?6:14;
+  for(let i=0;i<=n;i++){const [x,y]=F.at(w*i-L/2,-.3,0);prop32(x,y,.45,0,0,'pole');if(i<n)F.B(w*i-L/2+(i?0:.45),-.55,.3,.9,.75,7,M.STONE,stone,{back:1,snow:false})}
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;for(const s of [-1,1])for(let j=0;j<m;j++){const p=P(.35+.65*j/m),q=P(.35+.65*(j+1)/m),a=[s*p[0],p[1]],c=[s*q[0],q[1]],E=s*w/2,T=H-1.6;
+    for(const d of [.2,-.55]){const v=[F.at(u+a[0],d,a[1]),F.at(u+E,d,a[1]),F.at(u+E,d,j===m-1?T:c[1]),F.at(u+c[0],d,c[1])];if((s>0)===(d>0))R.quad(...v,[0,0],[1,1],M.STONE,stone,.95);else R.quad(v[1],v[0],v[3],v[2],[0,0],[1,1],M.STONE,stone,.95)}
+    both(R,F.at(u+a[0],.2,a[1]),F.at(u+a[0],-.55,a[1]),F.at(u+c[0],-.55,c[1]),F.at(u+c[0],.2,c[1]),M.STONE,stone,.75)}
+   if(fine)F.B(u,.2,H-1.35,1.1,.12,1.1,M.TILE,blue,{snow:false})}
+  if(e.x<-655){F.B(0,.4,0,9,2.4,.18,M.GRANITE,0x9a9388);text(R,F,'MARKAZIY KO‘RGAZMALAR ZALI',0,H-1.15,.75,.4,0xffe2a6,{max:L*.55,glow:2})}}
+ flatRoof(R,b,H);const e=b.E[0],G=R.frame(b.cx,b.cy,e.tx,e.ty);G.up=.7;for(const u of [-14,-5,5,14])G.B(u,-13,H,3.4,26,1.5,M.STONE,0xa9c4c8,{back:1})});
+
+// ---- Tashkent State University of Oriental Studies on Shahrisabz street, after a 2020s photo of the entrance side ----
+own(82,(R,b)=>{const H=b.H,wall=0xf0e8c8,pale=0xf4f3ec,grey=0x5f6265,blue=0x2c5fae;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,1),main=L>60&&e.x<648,c=main?F.at(0,0,0):0,g=L/3.2,n=max(1,round(g)),w=L/n;
+  const u0=main?(640.5-c[0])*e.tx+(-908.5-c[1])*e.ty:99;
+  F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.3,7.4,M.GRANITE,grey);F.B(0,-.1,H-.7,L,.8,.7,M.STONE,pale);F.B(0,0,H-3.6,L,.25,.25,M.STONE,pale,{snow:false});
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;if(main&&abs(u-u0)<9.4)continue;for(let k=0;k<10;k++)F.win(u,k<2?1.3+k*3.3:8.2+(k-2)*3.25,1.35,1.85,M.WINM,k<2?0x3a3d40:0xd9d4bd,rnd(e.x+i*3,k*5+e.y)*.85,k<2?.32:.05);if(i%3===0&&L>20)F.B(w*i-L/2,0,7.4,.7,.3,H-8,M.STONE,pale,{snow:false})}
+  if(!main)continue;
+  // white bay with three strips of blue glass, taller than the roof
+  F.B(u0,-1,7.4,17.6,1.9,H-5.4,M.STONE,pale);F.B(u0,-1,7.4,8.6,2.7,H-3.4,M.STONE,pale);
+  for(const [u,q,d,T] of [[0,6.4,1.75,H+3],[-6.6,2.9,.95,H+.6],[6.6,2.9,.95,H+.6]]){F.W(u0+u,8,q,T-8.2,M.FLAT,blue,d,{up:.8});if(!low){for(let z=9.6;z<T-1;z+=1.65)F.W(u0+u,z,q,.09,M.METAL,0xb9cbe0,d+.03);for(let i=1;i<round(q/1.4);i++)F.W(u0+u-q/2+i*q/round(q/1.4),8,.09,T-8.2,M.METAL,0xb9cbe0,d+.03);for(let k=0;k<7;k++){const s=rnd(u+k,k*3);if(s<.6)F.W(u0+u+(s-.3)*(q-1.6)*1.6,10+k*3.3,1.3,.5,M.LIGHT,cool,d+.05,{up:1})}}}}
+ flatRoof(R,b,H)});
+own(3543,(R,b)=>{const H=b.H,grey=0x66696c,e=b.E.reduce((m,q)=>hypot(q.x-660,q.y+925)-q.L*.6>hypot(m.x-660,m.y+925)-m.L*.6?q:m);
+ for(const q of b.E){if(q.L<.5)continue;const F=FR(R,q,.95);F.W(0,0,q.L,H,M.GRANITE,grey);F.B(0,-.2,H-1.9,q.L,.6,1.9,M.GRANITE,0x74777a);if(q!==e){if(q.L>4)F.win(0,1.4,1.6,3.2,M.WINM,0x3a3d40,.6,.06);continue}
+  const W=q.L,p=W>14?4:3;for(let i=0;i<4;i++)F.B(0,0,0,W,2.4-i*.45,.17*(i+1),M.GRANITE,0x8a8c8d,{snow:false});F.W(0,.7,W-1.6,H-2.8,M.DARK,0x1c242c,.05);F.W(-W*.12,.7,min(5,W*.45),H-3,M.SHOP,iron,.1,{p:1,q:H-3,seed:.6});for(let i=0;i<=p;i++)F.B((i/p-.5)*(W-1),0,.6,1,.55,H-2.5,M.GRANITE,0x7c7f82,{snow:false});
+  text(R,F,'TASHKENT STATE',0,H-.95,.7,.45,0xffe08a,{max:W-2,glow:2});text(R,F,'UNIVERSITY OF ORIENTAL STUDIES',0,H-1.7,.62,.45,0xffe08a,{max:W-1,glow:2})}
+ flatRoof(R,b,H)});
+
+// National television company on Islam Karimov street, after a 2013 photo of the south side: white bands, ribbon windows, roof letters
+own(2093,(R,b)=>{const H=b.H,wall=0xecebe0,g=0x33424c;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,1),main=L>70&&e.y<-190,n=max(1,round(L/1.75)),w=L/n;F.W(0,0,L,H,M.PLASTER,wall);F.B(0,-.1,H-.5,L,.5,.7,M.STONE,wall);if(L<5)continue;
+  for(let k=0;k<5;k++){const z=1.3+k*3.75;F.W(0,z,L-1.2,1.85,M.DARK,g,.06);F.B(0,0,z-.45,L-.4,.55,.4,M.STONE,0xf3f2ea);if(low)continue;for(let i=0;i<n;i++){const u=w*(i+.5)-L/2,s=rnd(e.x+i*3,k*7+e.y);if(abs(u)>L/2-1)continue;if(s<.34)F.W(u,z+.08,w-.16,1.7,M.LIGHT,s<.12?0xe6f0ff:0xffdca2,.08,{up:.55});if(fine)F.W(u-w/2,z,.12,1.85,M.STONE,0xf3f2ea,.1)}}
+  if(!main)continue;
+  // plain bay with the emblem in the west third
+  const s=F.at(1,0,0)[0]<F.at(0,0,0)[0]?1:-1,u=s*L*.27;F.B(u,0,0,9,.9,H-.4,M.PLASTER,wall,{snow:false});for(let k=0;k<5;k++)F.win(u+s*2.2,1.3+k*3.75,2.6,1.8,M.WINM,wall,rnd(k,3)*.8,.96);
+  {const o=F.at(u-s*2.2,.98,H-4.6),t=F.at(u-s*2.2+1,.98,0),q=(r,a)=>[o[0]+(t[0]-o[0])*r*sin(a),o[1]+(t[1]-o[1])*r*sin(a),o[2]+r*cos(a)];for(let i=0;i<14;i++)R.quad(q(1.4,(i+1)*PI/7),q(1.4,i*PI/7),o,o,[0,0],[1,1],M.LIGHT,i%7<4?0x2aa5b8:0xdff4f6,.8)}
+  F.B(0,-.35,H+.2,L*.8,.12,.12,M.METAL,0x8b9196,{snow:false});text(R,F,'O‘ZBEKISTON MILLIY TELERADIOKOMPANIYASI',0,H+.4,1.9,.1,0x3f78e0,{max:L*.8,glow:2.4})}
+ flatRoof(R,b,H)});
+newWalls.add(2093);
 
 // ---- facades: end-wall mosaics in the Tashkent manner (own patterns), roof furniture, icicles, pipes ----------------
 const PAL=[[0x1f6f96,0xf1e7cf,0xc8693f,0xe3b04a,0x174a63],[0xa8553a,0xf3e6c8,0x2a8f97,0xe8b956,0x6d3325],[0x2f8f86,0xf5efdc,0xd98a3c,0x2a5f8f,0x1c5852],[0xc79a55,0xfaf2de,0x8c3f2c,0x2f7f95,0x7d5a2a],[0x33518f,0xf2ead6,0xd9a440,0xb5523f,0x22345f]];
