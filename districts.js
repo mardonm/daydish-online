@@ -1195,7 +1195,7 @@ if(K.models){const X=-2473,Y=-1143,tones=[0xe8c9a0,0xd98f78,0xa9c4b4,0xe7dcae,0x
  for(let i=0;i<14;i++){const a=i*PI/7,r=56;lamp(X+r*cos(a),Y+r*sin(a),i%2)}}
 K.tools={wheel,beam,line,disc,hallOf,lamp};
 };
-window.OWN62=new Set([1437,132,82,3543,2093,3029,2896,18115,3478,2914,18096,2328,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
+window.OWN62=new Set([845,898,1437,132,82,3543,2093,3029,2896,18115,3478,2914,18096,2328,756,2104,14258,870,592,3159,5013,13266,13267,3437,14285,14298,17908,3270,3271,5116,...Array.from({length:45},(_,i)=>5065+i)]);
 // Runways and aprons as they are painted on the ground.
 window.RUNWAY62=function(q,type,p,box,apronAt){const {hypot,min,max,floor,round}=Math,n=p.length,way=()=>{q.beginPath();q.moveTo(p[0],p[1]);for(let j=2;j<n;j+=2)q.lineTo(p[j],p[j+1])};q.save();q.lineCap='butt';q.lineJoin='round';
  if(type==='apron'){way();q.closePath();q.fillStyle='#a2a2a3';q.fill();q.save();q.clip();q.strokeStyle='#83848655';q.lineWidth=.22;q.beginPath();const c=.99,s=.143;for(let i=-22;i<22;i++){const o=i*7.5,x=box[0]+48,y=box[1]+48,r=round((x*-s+y*c)/7.5)*7.5+o,t=round((x*c+y*s)/7.5)*7.5+o,u=x*c+y*s,v=-x*s+y*c;q.moveTo((u-80)*c-r*s,(u-80)*s+r*c);q.lineTo((u+80)*c-r*s,(u+80)*s+r*c);q.moveTo(t*c-(v-80)*s,t*s+(v-80)*c);q.lineTo(t*c-(v+80)*s,t*s+(v+80)*c)}q.stroke();q.restore();way();q.closePath();q.strokeStyle='#c9a43a';q.lineWidth=.3;q.stroke();q.restore();return}
@@ -1747,6 +1747,42 @@ own(2093,(R,b)=>{const H=b.H,wall=0xecebe0,g=0x33424c;
   F.B(0,-.35,H+.2,L*.8,.12,.12,M.METAL,0x8b9196,{snow:false});text(R,F,'O‘ZBEKISTON MILLIY TELERADIOKOMPANIYASI',0,H+.4,1.9,.1,0x3f78e0,{max:L*.8,glow:2.4})}
  flatRoof(R,b,H)});
 newWalls.add(2093);
+
+// ---- Ministry of Health on Navoi avenue, after a 2020s photo: arcade between tall columns, bracketed cornice --------------
+own(845,(R,b)=>{const H=b.H,wall=0xe8d29a,trim=0xf0dfb0,red=0x504743;
+ for(const e of b.E){const L=e.L;if(L<.5)continue;const F=FR(R,e,1),main=L>55&&e.y<815,n=max(1,round(L/4.1)),w=L/n;
+  F.W(0,0,L,H,M.PLASTER,wall);F.B(0,0,0,L,.2,1.3,M.GRANITE,red,{snow:false});F.B(0,0,H-3.1,L,.3,.35,M.STONE,trim,{snow:false});F.B(0,-.1,H-.75,L,1.1,.75,M.STONE,trim);if(L<3)continue;if(fine)for(let u=-L/2+.4;u<L/2;u+=.85)F.B(u,0,H-1.35,.4,.7,.55,M.STONE,trim,{snow:false});
+  for(let i=0;i<n;i++){const u=w*(i+.5)-L/2;if(main&&abs(u)<17.6)continue;for(let k=0;k<3;k++)F.win(u,2+k*3.75,1.9,2.2,k===2?M.ARCH:M.WINM,trim,rnd(e.x+i*3,k*5+e.y)*.85,.06)}
+  if(!main)continue;
+  const D=3.4,N=6,q=4.5,W=N*q,T=H-3.3,z0=1.5,A=q/2-.75;
+  for(let i=0;i<8;i++)F.B(0,D-.2,0,W-2+(i?0:.6),.4*(8-i),.187*(i+1),M.GRANITE,0x625a55,{snow:false});F.B(0,0,0,W+7,D,z0,M.GRANITE,red,{snow:false});
+  for(let i=0;i<N;i++){const u=(i-(N-1)/2)*q;for(let k=0;k<3;k++){if(k===0&&(i===2||i===3))F.W(u,z0,1.7,2.9,M.WOOD,0x4a2a1c,.1);else F.win(u,z0+.5+k*3.6,1.8,2,k===2?M.ARCH:M.WINM,trim,rnd(i*3,k+7)*.85,.06)}
+   // pointed arches in the outer plane
+   const m=low?5:10,P=t=>[A*cos(t*PI/2)**.75,T-3.1+2.7*t];for(const s of [-1,1])for(let j=0;j<m;j++){const p=P(j/m),c=P((j+1)/m),top=j===m-1?T:c[1],E=s*q/2,v=[F.at(u+s*p[0],D-.7,p[1]),F.at(u+E,D-.7,p[1]),F.at(u+E,D-.7,top),F.at(u+s*c[0],D-.7,c[1])];if(s>0)R.quad(...v,[0,0],[1,1],M.STONE,wall,1);else R.quad(v[1],v[0],v[3],v[2],[0,0],[1,1],M.STONE,wall,1);
+     both(R,F.at(u+s*p[0],D-.7,p[1]),F.at(u+s*p[0],D-1.5,p[1]),F.at(u+s*c[0],D-1.5,c[1]),F.at(u+s*c[0],D-.7,c[1]),M.STONE,trim,.8)}}
+  for(let i=0;i<=N;i++){const u=(i-N/2)*q,[x,y]=F.at(u,D-.4,0);prop32(x,y,.8,0,0,'pole');F.B(u,D-1.5,z0,1.5,.8,T-3.1-z0,M.STONE,wall,{snow:false});F.B(u,D-.9,0,1.9,1.5,z0+.9,M.GRANITE,0x5d5450,{snow:false});F.col(u,D-.25,z0+.9,.55,T-z0-2,M.STONE,trim,low?8:14,{R:.47});F.B(u,D-.9,T-1.1,1.5,1.3,1.1,M.STONE,trim,{snow:false})}
+  for(const s of [-1,1]){const u=s*(W/2+2.4);F.B(u,0,0,3.4,D+.1,T,M.STONE,wall,{snow:false});F.W(u,z0+1,2.2,T-z0-2,M.LATTICE,trim,D+.16,{p:2.2,q:7})}
+  F.B(0,0,T,W+8.4,D+.5,2.5,M.STONE,trim,{snow:false});F.B(0,0,T+2.5,W+9.4,D+1.4,.8,M.STONE,trim);if(fine)for(let u=-W/2-4;u<W/2+4.2;u+=.85)F.B(u,D+.4,T+1.9,.42,.75,.6,M.STONE,trim,{snow:false});
+  text(R,F,'SOG‘LIQNI SAQLASH VAZIRLIGI',0,T+.6,1.15,D+.56,0x5a3a1c,{max:W-2,glow:.9});strip(F,0,T-.15,W,D-.9,warm,.06,2)}
+ flatRoof(R,b,H)});
+
+// ---- Palace of Arts (Panoramic cinema, 1964) after photos of October 2024: fluted concrete drum, low wings behind it.
+// Height and the number of flutes are measured from the perspective of the photo.
+own(898,(R,b)=>{const H=b.H,X=-1206.7,Y=647.8,r=28.2,N=26,low0=7,stone=0xd3ccbe,rib=0xe9e5da,step=2*PI/N,m=low?2:5;
+ const P=(a,k,z)=>[X+k*cos(a),Y+k*sin(a),z],at=(i,j)=>{const t=j/m,a=(i+t)*step+.06;return [a,r-1.05*sin(t*PI)]};
+ for(const e of b.E){const L=e.L;if(L<.5||hypot(e.x-X,e.y-Y)<r+.6)continue;const F=FR(R,e,.9),n=max(1,round(L/3.4)),w=L/n;F.W(0,0,L,low0,M.PLASTER,0xe2ddd0);F.B(0,0,0,L,.15,.6,M.GRANITE,0x4b5150,{snow:false});F.B(0,-.1,low0-.5,L,.6,.5,M.STONE,rib);if(L<4)continue;for(let i=0;i<n;i++)for(let k=0;k<2;k++)F.win(w*(i+.5)-L/2,1+k*3.05,w-.9,1.9,M.WINM,rib,rnd(e.x+i*3,k+e.y)*.7,.06)}
+ realRoof(R,b.p,null,low0);
+ const base=R.frame(X,Y,1,0);base.up=.8;base.col(0,0,0,r-.35,.7,M.GRANITE,0x41494a,low?20:52);
+ for(let i=0;i<N;i++){for(let j=0;j<m;j++){const [a,k]=at(i,j),[c,q]=at(i,j+1);
+   for(let z=.5,h=(H-.5)/5,s=0;s<(low?1:5);s++){const z0=low?.5:z+h*s,z1=low?H:z0+h-.07;R.quad(P(a,k,z0),P(c,q,z0),P(c,q,z1),P(a,k,z1),[j/m*6.6,z0],[(j+1)/m*6.6,z1],M.STONE,stone,.95);if(!low)R.quad(P(a,k-.02,z1),P(c,q-.02,z1),P(c,q-.02,z1+.07),P(a,k-.02,z1+.07),[0,0],[1,1],M.FLAT,0x8d877b,.6)}
+   R.quad(P(a,k,H-.02),P(c,q,H-.02),P(0,0,H-.02),P(0,0,H-.02),[0,0],[1,1],M.SNOW,0xdfe5ee,.4)}
+  const [x,y]=P(i*step+.06,r-.05,0),G=R.frame(x,y,-sin(i*step+.06),cos(i*step+.06));G.up=1;G.B(0,-.2,.3,.34,.42,H-.1,M.STONE,rib,{back:1,snow:false})}
+ // doors under a flat canopy on the avenue side
+ {const a=PI*.42,k=r-1.6,F0=R.frame(X+k*cos(a),Y+k*sin(a),-sin(a),cos(a)),o=F0.at(0,1,0),F=(o[0]-X)*cos(a)+(o[1]-Y)*sin(a)>k?F0:R.frame(X+k*cos(a),Y+k*sin(a),sin(a),-cos(a));F.up=1;
+  F.B(0,0,0,15,2.2,4,M.DARK,0x20262a,{snow:false});for(const u of [-5,-1.7,1.7,5]){F.W(u,.15,2.7,2.9,M.SHOP,iron,2.24,{p:1,q:2.9,seed:.7})}for(const u of [-7.4,0,7.4])F.B(u,0,0,.5,4.2,4,M.STONE,stone,{snow:false});F.B(0,0,4,16.4,4.8,.75,M.STONE,rib);strip(F,0,3.94,14.6,4.4,warm,.06,2.2)}
+ // floodlight glow at the foot of the drum
+ for(let i=0;i<N;i++){const a=(i+.5)*step+.06,[x,y]=P(a,r+.5,0);if(y<Y-4)continue;const G=R.frame(x,y,-sin(a),cos(a));G.up=2;G.B(0,-.1,0,.5,.2,.18,M.LIGHT,warm,{back:1,snow:false})}});
+newWalls.add(898);
 
 // ---- facades: end-wall mosaics in the Tashkent manner (own patterns), roof furniture, icicles, pipes ----------------
 const PAL=[[0x1f6f96,0xf1e7cf,0xc8693f,0xe3b04a,0x174a63],[0xa8553a,0xf3e6c8,0x2a8f97,0xe8b956,0x6d3325],[0x2f8f86,0xf5efdc,0xd98a3c,0x2a5f8f,0x1c5852],[0xc79a55,0xfaf2de,0x8c3f2c,0x2f7f95,0x7d5a2a],[0x33518f,0xf2ead6,0xd9a440,0xb5523f,0x22345f]];
