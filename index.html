@@ -3568,7 +3568,7 @@ void main(){
      }else if(m==19.&&A.z>.3&&A.z<.38){ // unnamed premises: every 7.6 m another tenant, some of them closed
       float gk=floor(U.x/7.6),k6=h1(vec2(gk,seed*53.)),sh=k6<.2?0.:k6<.34?2.:k6<.48?7.:k6<.6?12.:k6<.7?1.:k6<.8?14.:k6<.92?6.:16.;vec2 V=U+v.xy/max(.28,v.z)*.75;float ks=fract(k6*37.);vec3 ac=mix(vec3(.5,.3,.2),vec3(.2,.32,.42),fract(k6*71.));
       if(sh>15.){float y=fract(U.y/.11);g=vec3(.05,.052,.056)*(.5+.5*y)*step(.12,y);}
-      else if(lit>.5){g=(sh==7.||sh==6.?vec3(.86,.95,1.):vec3(1.,.78,.5))*room(h,v,S,ks,6.)*(.5+.3*ks);g=goods62(sh,V.x,V.y-.35,g,ks,ac)*.8;}
+      else if(fract(k6*91.)>.16){g=(sh==7.||sh==6.?vec3(.86,.95,1.):vec3(1.,.78,.5))*room(h,v,S,ks,6.)*(.5+.3*ks);g=goods62(sh,V.x,V.y-.35,g,ks,ac)*.8;}
      }else if(false){
       vec2 V=U+v.xy/max(.28,v.z)*.7;
       float H=V.y-.35, X=V.x, mode=fract(seed*4.381);

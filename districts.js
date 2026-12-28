@@ -355,6 +355,7 @@ const GLYPH=34,GRID=35,fine=!low;
 const rnd=(a,b=0)=>townHash(a*7.13+b*3.7,b*11.9+a*1.31),pick=(a,s)=>a[min(a.length-1,floor(s*a.length))];
 const iron=0x242b33,brass=0xc89764,ivory=0xe1d9c8,white=0xf1f2f0,ice=0xe4eff9,warm=0xffcf8f,cool=0xe3efff;
 
+const post62=t=>['ev','locker','none'].includes(t.tr?.t);
 const trade62=s=>{const c=K61.shop?.tradeFor(s);return c?{t:c[0],h:c[1]}:null};
 
 // ---- text --------------------------------------------------------------
@@ -551,7 +552,7 @@ function apartment(R,b){
  K61.roofTop?.(R,b.p,H,own*77);if(N>=8&&fine){const F=R.frame(b.cx,b.cy,E[0].tx,E[0].ty);F.B(0,-1.6,H,4.2,3.2,2.3,M.PLASTER,0xb5aea0,{back:1})}
 }
 function storefront(R,F,b,e,i,m,u,w,d=.12){
- d=max(.12,min(d,e.D-1.5));const s=b.named.find(t=>t.e===e&&!t.used&&abs(t.u-u)<w*.75+1),v=rnd(b.cx+i*3.1,b.cy-e.x);let n,k;
+ d=max(.12,min(d,e.D-1.5));const s=b.named.find(t=>t.e===e&&!t.used&&!post62(t)&&abs(t.u-u)<w*.75+1),v=rnd(b.cx+i*3.1,b.cy-e.x);let n,k;
  if(s){s.used=true;n=s.name;k=s.tr||s.kind}else [n,k]=b.rural?words[pick(rural,v)]:pick(words,v);
  if(d>.5){F.B(u,0,0,w,d,4,M.PLASTER,pick([0xd9d4c8,0xb9b2a6,0x4a4f55,0x8a6a52],v),{snow:true})}
  shopBay(R,F,u,w,4.1,d,v,n,k,e.D-d)
@@ -607,7 +608,7 @@ function hall(R,b){ // supermarkets, furniture halls, covered markets
   F.W(0,0,L,H,M.PANEL,c,0,{p:3,q:1.2,seed:own});F.W(0,0,L,.6,M.GRANITE,0x5f5b57,.03);F.B(0,-.1,H-1.1,L,.4,1.25,M.FLAT,c2);strip(F,0,H-1.18,L,.42,cool,.07,1.6);
   if(e===main||near&&e.f>.3&&L>9){const g=min(H-1.7,5),W=min(L-1,46);F.W(0,.3,W,g-.3,M.SHOP,iron,.06,{p:.35,q:g-.3,seed:.2+own*.7});for(let i=0,n=max(1,round(W/6));i<=n;i++)F.B(W*(i/n-.5),0,0,.45,.35,g+.2,M.STONE,c,{snow:false});
    const cw=min(W,14),low7=H<=7&&e===main;F.B(0,0,g,cw,2.6,low7?.98:.35,M.METAL,c2);strip(F,0,g-.03,cw,2.62,warm,.07,2);
-   if(e===main){const s=b.named.find(t=>!t.used);if(s)s.used=true;const n=s?s.name.toUpperCase():pick(['SAVDO MARKAZI','SUPERMARKET','MEBEL SALONI','QURILISH BOZORI','DEHQON BOZORI'],own*13%1);text(R,F,n,0,low7?g+.12:H-3,low7?.74:1.55,low7?2.64:.46,0xffffff,{max:low7?cw*.92:L*.8,glow:2.3})}
+   if(e===main){const s=b.named.find(t=>!t.used&&!post62(t));if(s)s.used=true;const n=s?s.name.toUpperCase():pick(['SAVDO MARKAZI','SUPERMARKET','MEBEL SALONI','QURILISH BOZORI','DEHQON BOZORI'],own*13%1);const W7=min(cw,L-.6,6+n.length*.45);if(s&&K61.shop)K61.shop.sign(R,F,K61.shop.styleOf(s.name,s.tr?null:s.kind,s.tr?.t,s.tr?.h),0,low7?g+.05:H-2.9,low7?W7:min(L*.7,W7*1.3),low7?1.05:1.6,low7?2.58:.42);else text(R,F,n,0,low7?g+.12:H-3,low7?.74:1.55,low7?2.64:.46,0xffffff,{max:low7?cw*.92:L*.8,glow:2.3})}
    const rest=b.named.filter(t=>!t.used&&t.e===e).slice(0,3);rest.forEach((s,i)=>{s.used=true;signBoard(R,F,s.name,s.tr||s.kind,max(-L/2+3,min(L/2-3,s.u)),g+.5,5,.95,.1,rnd(i,own),g)})}
   else if(near)for(let i=0;i<floor(L/9);i++)F.W((i+.5)*L/floor(L/9)-L/2,H-2.6,3,.9,M.STRIP,iron,.04,{p:H-2.6,q:.9,seed:own})}
  flatRoof(R,b,H)}
@@ -786,15 +787,23 @@ function survey(a,b){ // geometry facts of a tile, shared by houses, yards, tree
   for(const e of E){const r=nearRoad(roads,e.x+e.ty*.5,e.y-e.tx*.5);e.D=r.beyond;e.g=r.g;e.f=r.e?-(r.nx*e.ty-r.ny*e.tx):0;e.nx=r.nx;e.ny=r.ny;
    if(e.L>3&&e.f>.3&&(e.g>o.g&&e.D<32||e.g===o.g&&e.D<o.D)){o.g=e.g;o.D=e.D}}
   o.rural=hypot(cx+500,cy+800)>13500;list.push(o)}
- for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of labels53.get((a+i)*10000+b+j)||[]){let best=.3,E=null,B=null;
+ const loose=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of labels53.get((a+i)*10000+b+j)||[]){let best=.3,E=null,B=null;
   for(const o of list){if(abs(o.cx-s[1])>o.long||abs(o.cy-s[2])>o.long)continue;for(const e of o.E){const d=closest(s[1],s[2],{x:e.a[0],y:e.a[1],dx:e.b[0]-e.a[0],dy:e.b[1]-e.a[1],d:e.L})[0];if(d<best){best=d;E=e;B=o}}}
-  if(B)B.named.push({name:s[0].trim(),kind:kindOf(s[0]),tr:trade62(s),e:E,u:(s[1]-E.x)*E.tx+(s[2]-E.y)*E.ty,z:s[5],w:s[4],used:false})}
+  if(B)B.named.push({name:s[0].trim(),kind:kindOf(s[0]),tr:trade62(s),e:E,u:(s[1]-E.x)*E.tx+(s[2]-E.y)*E.ty,z:s[5],w:s[4],used:false});else if(keyCell(s[1],s[2])===k)loose.push(s)}
  const parks=(areasByCell.get(k)||[]),park=(x,y)=>parks.some(([ty,p])=>ty!==2&&insideCity(x,y,p));
- const near61=spotGrid.get(k)||[];t={a,b,k,S,spots:near61,x:a*96,y:b*96,roads,list,inside,roadAt,park,free:(x,y,r=.6,road=1)=>nearRoad(roads,x,y).beyond>road&&!inside(x,y,r)&&!deckAt(x,y,0,1.5,true)&&!blocked(x,y,r+.4)&&!(structs.get(keyCell(x,y))||[]).some(e=>closest(x,y,e)[0]<r)&&!near61.some(s=>hypot(s[0]-x,s[1]-y)<s[2]+r*.5),
+ const near61=spotGrid.get(k)||[];t={a,b,k,S,loose,spots:near61,x:a*96,y:b*96,roads,list,inside,roadAt,park,free:(x,y,r=.6,road=1)=>nearRoad(roads,x,y).beyond>road&&!inside(x,y,r)&&!deckAt(x,y,0,1.5,true)&&!blocked(x,y,r+.4)&&!(structs.get(keyCell(x,y))||[]).some(e=>closest(x,y,e)[0]<r)&&!near61.some(s=>hypot(s[0]-x,s[1]-y)<s[2]+r*.5),
   own:(x,y)=>keyCell(x,y)===k};
  for(const o of list){o.fn=null;for(const s of special)if(insideCity(s[0],s[1],o.p)){o.fn=s[2];break}if(o.fn===null)o.fn=classify(o)}
  tiles.set(k,t);if(tiles.size>(low?14:40))tiles.delete(tiles.keys().next().value);return t}
-function leftover(R,b){let n=0;for(const s of b.named)if(!s.used&&n<4&&s.e.D<59){n++;s.used=true;const F=FR(R,s.e,.5),w=min(s.w,s.e.L-.4,7);if(w<1.4)continue;const z=min(s.z,b.H-1.2);if(z<2.2)continue;signBoard(R,F,s.name,s.tr||s.kind,max(-s.e.L/2+w/2+.2,min(s.e.L/2-w/2-.2,s.u)),z,w,.92,.1,rnd(s.u,b.cx),z)}}
+function leftover(R,b){let n=0;for(const s of b.named)if(!s.used&&n<4&&s.e.D<59){n++;s.used=true;const e=s.e,F=FR(R,e,.5),w=min(s.w,e.L-.4,7);if(w<1.4)continue;const u=max(-e.L/2+w/2+.2,min(e.L/2-w/2-.2,s.u)),k=s.tr||s.kind,z=min(s.z,b.H-1.2);
+ // a plain wall gets a whole shopfront built against it, not just a board
+ if(K61.shop&&s.z<4.6&&b.H>3.5&&e.L>3&&e.D>3){const q=max(2.6,min(w,6)),v=max(-e.L/2+q/2+.1,min(e.L/2-q/2-.1,s.u)),S=K61.shop.styleOf(s.name,s.tr?null:s.kind,s.tr?.t,s.tr?.h);if(!K61.shop.odd(S))F.B(v,0,0,q,.34,min(4,b.H-.35),M.PLASTER,0xb9b2a6,{snow:true});K61.shop.front(R,F,S,v,q,b.H+.1,K61.shop.odd(S)?.12:.34,{room:e.D-.5,shop:1,top:3.95});continue}
+ if(z<2.2)continue;signBoard(R,F,s.name,k,u,z,w,.92,.1,rnd(s.u,b.cx),z)}}
+// Places the map shows away from any building: charging posts, parcel lockers, kiosks.
+const KIOSK=new Set('coffee cafe fast lavash somsa bakery ice candy nut mini meat fruit milk water flower phone sim keys shoefix smoke paper cash wash tire'.split(' '));
+function alone(R,t,s){if(!K61.shop)return;const c=trade62(s),S=K61.shop.styleOf(s[0].trim(),c?null:kindOf(s[0]),c?.t,c?.h),odd=S.tr==='ev'||S.tr==='locker',x=s[1],y=s[2];if(!odd&&!KIOSK.has(S.tr)||!t.free(x,y,odd?1.2:3,odd?1:3.2))return;const r=nearRoad(t.roads,x,y);if(r.nx===undefined)return;
+ const F=R.frame(x,y,r.ny,-r.nx);F.up=.6;if(odd){K61.shop.front(R,F,S,0,3,4,-.6,{room:4});prop32(x,y,.75,S.tr==='ev'?1.9:2.4,atan2(-r.nx,r.ny),'wall');return}
+ const w=4.4,H=3.3;F.B(0,-1.5,0,w,2.9,H,M.PANEL,0xc9cdcf,{back:1});F.B(0,-1.7,H,w+.4,3.5,.14,M.METAL,0x3b4248,{back:1});K61.shop.front(R,F,S,0,w,H+.62,1.4,{room:3,shop:1,top:H});prop32(x,y,1.5,w,atan2(-r.nx,r.ny),'wall')}
 
 // ---- street furniture --------------------------------------------------------------
 const bySt=(x,y,r)=>{const k=keyCell(x,y);return K61.stops(k,stopList(k)).some(s=>hypot(s[0]-x,s[1]-y)<r)};
@@ -986,7 +995,7 @@ function fill(k){ // parked cars and pedestrians are created the first time a ti
  for(const l of lights(k))if(!l.only&&l.g>=1&&rnd(l.x,l.y)<.45){const x=l.x+l.ty*.75,y=l.y-l.tx*.75;man(x,y,atan2(l.tx,l.ty),floor(rnd(l.y,l.x)*2)*1,3)}
 }
 function jobs(k){const a=round(k/10000),b=k-a*10000;if(!E.refs53.has(k)&&!load53(a,b).length&&!spotOwn.has(k)&&!centreStops.has(k))return [];const t=survey(a,b);
- return [...t.list.map(o=>R=>{o.named.forEach(s=>s.used=false);o.done61=false;o.fn(R,o);leftover(R,o)}),...yardJobs(t)]}
+ return [...t.list.map(o=>R=>{o.named.forEach(s=>s.used=false);o.done61=false;o.fn(R,o);leftover(R,o)}),...t.loose.map(s=>R=>alone(R,t,s)),...yardJobs(t)]}
 const register61=()=>{for(const s of spots61){const [x,y,r]=s,k=keyCell(x,y);if(!spotOwn.has(k))spotOwn.set(k,[]);spotOwn.get(k).push(s);for(let a=floor((x-r-3)/96);a<=floor((x+r+3)/96);a++)for(let b=floor((y-r-3)/96);b<=floor((y+r+3)/96);b++){const q=a*10000+b;if(!spotGrid.has(q))spotGrid.set(q,[]);spotGrid.get(q).push(s)}}};
 const light61=(x,y,h,cold)=>{const k=keyCell(x,y);if(!lampsAt.has(k))lampsAt.set(k,[]);lampsAt.get(k).push({x,y,only:true,v:new T.Vector4(x,h,-y,cold?.1:.7)})};
 const K61={T,E,kit,awning,FR,M,special,spots61,painters,groves,light61,text,signBoard,shopBay,storefront,grid,dome,minaret,portal,cornice,strip,flatRoof,hipRoof,realRoof,realEdges,rnd,pick,prop32,register32,nearRoad,survey,zoneAt,street,areaOf:ringArea,centre:p=>{let x=0,y=0;const n=p.length/2-1;for(let i=0;i<n;i++){x+=p[2*i]/n;y+=p[2*i+1]/n}return [x,y]},bush,campusFir,low,fine,GLYPH,GRID,iron,brass,ivory,white,ice,warm,cool,realSigns,homes:E.homes,models:E.models,newWalls:E.newWalls,put:E.put,avoid,structs,calm:calm62,open:new Set(),tools:{}};window.PLACES61?.(K61);window.PLACES62?.(K61);register61();
