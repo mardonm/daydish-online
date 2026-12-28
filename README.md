@@ -229,6 +229,16 @@ Ctrl+Z (на Mac также ⌘Z) отменяет изменения пинов
 
 Внешний вид театра сверялся с [фотографией главного фасада и фонтана](https://commons.wikimedia.org/wiki/File:Navoi_opera_2023_cr.png). Для жилых кварталов использованы карта улиц и доступные уличные виды на Яндекс Картах, включая [Себзар](https://yandex.uz/maps/10335/tashkent/geo/sebzor_ko_chasi/1522492418/), [Джангох](https://yandex.uz/maps/10335/tashkent/house/jangoh_dahasi_2b/YkAYdAJgS0IFQFprfX9ycXxhYQ%3D%3D/?lang=ru) и [Лабзак](https://yandex.uz/maps/10335/tashkent/house/labzak_dahasi_33/YkAYdAFgTkYAQFprfX9zdHxnZQ%3D%3D/?lang=ru). В игру не встроены фотографии этих улиц. Реконструкция сочетает данные о контурах застройки с вариациями архитектуры по районам.
 
+### Заведения
+
+`shops.js` оформляет все вывески из карты: 3133 в центре и 8625 в остальных районах. Профиль места (121 вид) берётся из тегов OpenStreetMap, а если места там не нашлось, то из названия. От профиля зависят цвета, отделка, шрифт, конструкция вывески, витрина и предметы у входа. Одинаковые названия выглядят одинаково, поэтому филиалы одной сети узнаются.
+
+- Свой стиль сети: таблица `BR` в `shops.js` (название, фон, буквы, параметры). Цвета сетей упрощены и подобраны по памяти, с фотографиями фасадов не сверялись.
+- Профили и правила по названию: `TR` и `RULES`. Манера профиля: `G`.
+- `shops-data.js`: профиль каждой вывески по порядку в `map.js`, по три символа. Данные © участники OpenStreetMap, ODbL. Вывески, добавленные позже, определяются по названию.
+- `shops-atlas.js`: буквы семи шрифтов и 117 значков. Авторы и лицензии: `shops-LICENSES.txt`.
+- Содержимое витрин рисует функция `goods62` в `index.html`.
+
 ### Ориентиры для зон WIUT и улицы Шевченко
 
 Поправки к карте по зонам лежат в `zones.js`, ход работ — в `KETTU_PROGRESS.md`. Фасады первых семи зданий сделаны по фотографиям с Wikimedia Commons (CC BY-SA 4.0), сами фотографии в игру не встроены: [Bahor](https://commons.wikimedia.org/wiki/File:Bahor_restorani_binosi_1.jpg), [Дом фотографии](https://commons.wikimedia.org/wiki/File:Fotosuratlar_muzeyi.jpg), [«Средазуголь»](https://commons.wikimedia.org/wiki/File:Ilgarigi_Oybek_nomli_Oʻzbekiston_xalqlari_tarixi_muzeyi_binosi_01.jpg), [Музей искусств](https://commons.wikimedia.org/wiki/File:Museum_of_Arts_of_Uzbekistan_1.jpg), [Агентство дошкольного образования](https://commons.wikimedia.org/wiki/File:Maktabgacha_ta%27lim_agentligi_binosi.jpg), [управление железной дороги](https://commons.wikimedia.org/wiki/File:Temir_yoʻl_boshqarmasi_binosi.jpg), [Геологический музей](https://commons.wikimedia.org/wiki/File:Geologiya_va_minerologiya_xomashyolari_instituti_binosi.jpg).

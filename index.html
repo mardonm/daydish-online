@@ -2899,7 +2899,10 @@ window.paintTashkent=function(){
 };
 
 </script>
-<script src="./districts.js?v=6.4"></script>
+<script src="./shops-atlas.js?v=7.0"></script>
+<script src="./shops-data.js?v=7.0"></script>
+<script src="./shops.js?v=7.0"></script>
+<script src="./districts.js?v=7.0"></script>
 <script>
 // Общие для обоих режимов органы машины: сигнал, дальний свет, поворотники. Здесь же переключатель режима.
 // Мультиплеер (net.js) подключается только через CAR50.net(). Ошибка в нём выключает онлайн, но не игру.
@@ -3240,7 +3243,7 @@ function family39(T,world,lightUniforms,WORLD_LIGHT,HELP){
 <script>
 // WIUT, its grounds, KFC, Anorbank and Hampton from the supplied HTML.
 // Rendering primitives are shared with the separately designed City and C-1 facades.
-window.makeQuarter=function({prop32=()=>{},register32=()=>{},park30,cuts30,T,world,WORLD_LIGHT,lightUniforms,townHash,homes,yards,ways,structs,wall,cells,indexEdge,collectAt,street,keyCell,lampGrid,closest,curbMap}){
+window.makeQuarter=function({originals22,prop32=()=>{},register32=()=>{},park30,cuts30,T,world,WORLD_LIGHT,lightUniforms,townHash,homes,yards,ways,structs,wall,cells,indexEdge,collectAt,street,keyCell,lampGrid,closest,curbMap}){
 const {PI,abs,sin,cos,max,min,round,pow}=Math,cityQ=Math.min(2,k34.q),PHK=k34.tex,releaseCanvas=t=>t,glyphs61=window.glyphs61(T,k34.tex);window.glyphSheet61=glyphs61;
 const packs={real:[]};
 function tileMesh(g,mat){const mesh=new T.Mesh(g,mat);
@@ -3378,11 +3381,11 @@ q.strokeStyle='#f9c669';q.lineWidth=5;q.strokeRect(10,10,w-20,h-20);
 text("Reserved Parking",395,97,"bold 87px Georgia,serif","#e8c089",725)});
 add('sweater',400,143,null,()=>{text("Yusuf",200,79,"italic bold 122px Georgia,serif","#9a173c",360)});
 if(Y+row>4096)console.warn("sign atlas overflow",Y+row);const t=releaseCanvas(new T.CanvasTexture(c));t.anisotropy=8;return {tex:t,map}})();
-const realMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...lightUniforms,realSign:{value:realSigns.tex},glyph61:{value:glyphs61.tex},plain:{value:cityQ<1?1:0}},
+const realMat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...lightUniforms,realSign:{value:realSigns.tex},glyph61:{value:glyphs61.tex},...window.shops62.textures(T,k34.tex,originals22),plain:{value:cityQ<1?1:0}},
 vertexShader:`attribute vec4 aA,aC;varying vec4 A,C;varying vec3 P,N;varying vec2 U;
 void main(){P=position;N=normal;A=aA;C=aC;U=uv;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
 fragmentShader:WORLD_LIGHT+`
-uniform sampler2D realSign,glyph61;uniform float plain;
+uniform sampler2D realSign,glyph61,sdf62,logo62;uniform float plain;
 varying vec4 A,C;varying vec3 P,N;varying vec2 U;
 float h1(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
@@ -3402,8 +3405,35 @@ vec3 room(vec2 q,vec3 v,vec2 size,float seed,float dep){ // interior mapping; q 
  else if(t==t3.y){c=v.y>0.?vec3(1.02):vec3(.4,.3,.22);if(v.y>0.){vec2 p=(h.xz/b.xz-.5)*vec2(1.,1.);c+=3.2*exp(-dot(p,p)*34.);}}
  else c=wall*.63;
  return c*(.42+.58*exp(-h.z*.3));}
+vec3 hue62(float r){return mix(vec3(.5),.5+.5*cos(6.283*(r+vec3(0.,.33,.67))),.62)*vec3(1.05,.95,.85);}
+float seg62(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+// Flat displays standing just behind the glass; X metres along the front, H metres above the sill.
+vec3 goods62(float t,float X,float H,vec3 g,float s,vec3 ac){
+ if(t<.5||t==3.||t==15.){ // shelves; pharmacy cabinets; chilled cases
+  float hS=t==3.?.3:t==15.?.42:.38,W=t==3.?.09:.12;float row=floor(H/hS),y=fract(H/hS)*hS;float bay=fract(X/(t==15.?.8:1.9)),bi=floor(X/(t==15.?.8:1.9));if(H>2.05||H<.08)return t==3.&&H>2.05&&H<2.3?vec3(.35,1.1,.7):g*.8;
+  if(t<.5&&h1(vec2(bi,s*31.))>.8)return g;vec2 id=vec2(floor(X/W),row);float r=h1(id+s*17.),x=fract(X/W);if(bay<.03||y<.025)return t==15.?vec3(.5,.62,.7):vec3(.42,.38,.33)*(t==3.?1.6:1.);
+  vec3 c=mix(hue62(floor(h1(vec2(floor(id.x/3.),row+s))*7.)/7.),vec3(1.,.95,.85),t==3.?.72:.18+.4*r);if(t==15.)c=mix(vec3(.75,.16,.1),vec3(.92,.9,.84),step(.45,r));
+  if(x>.1&&x<.92&&y<hS*(.52+.34*r))return c*(y>hS*.2&&y<hS*.34?1.05:.62)*(t==3.?1.:.85);return g*(t==15.?.9:.32);}
+ if(t<1.5){float c=floor(X/1.5),x=(fract(X/1.5)-.5)*1.5;vec2 p=vec2(x,H);vec3 d=mix(hue62(h1(vec2(c,s*9.))),vec3(.9,.87,.8),.45*h1(vec2(c,3.)));
+  if(h1(vec2(c,s*5.))>.42){float b=min(length(p-vec2(0.,1.62))-.1,seg62(p,vec2(0.,1.42),vec2(0.,1.5))-.05);if(b<0.)return vec3(.75,.68,.6);
+   float w=H>.95?.19+.05*smoothstep(.95,1.4,H):.17+.13*smoothstep(1.,.55,H)*step(.5,h1(vec2(c,8.)));if(H>.52&&H<1.42&&abs(x)<w)return d*(.75+.3*cos(x*13.));if(H>.05&&H<=.52&&abs(abs(x)-.08)<.045)return vec3(.12,.1,.1);if(H<.05&&abs(x)<.3)return vec3(.7);return g*.75;}
+  if(H>.62&&H<1.5&&abs(x)<.62){float k=floor(x/.055);return hue62(h1(vec2(k,c+s)))*(.28+.4*fract(x/.055))+.08;}if(abs(H-1.52)<.018&&abs(x)<.66||abs(abs(x)-.64)<.014&&H<1.52)return vec3(.6);return g*.75;}
+ if(t<2.5){float c=floor(X/1.45),x=(fract(X/1.45)-.5)*1.45;float lampY=1.86+.08*h1(vec2(c,2.));vec3 o=g*(.5+.45*exp(-abs(H-1.)*1.2));if(length(vec2(x*.75,H-lampY))<.11)return ac*.4+vec3(1.9,1.25,.6);if(abs(x)<.008&&H>lampY)return vec3(.02);
+  if(abs(H-.42)<.022&&abs(x)<.38||abs(x)<.022&&H<.42)return vec3(.1,.055,.03);for(int i=0;i<2;i++){float e=i==0?-1.:1.,r=h1(vec2(c*2.+e,s*7.));if(r>.4){vec2 p=vec2(x-e*.52,H);if(length(p-vec2(0.,.86))<.1)return vec3(.16,.095,.06);if(abs(p.x)<.17-.2*max(0.,H-.55)&&H<.75)return mix(vec3(.05,.05,.07),hue62(r*9.)*.16,.6);}else if(abs(x-e*.55)<.03&&H<.72||abs(x-e*.5)<.12&&abs(H-.3)<.025)return vec3(.07,.04,.025);}return o;}
+ if(t==4.){float x=(fract(X/1.3)-.5)*1.3,r=s>.5?length(vec2(x,(H-1.15)*.8)):max(abs(x),abs(H-1.15)*.62);if(abs(r-.36)<.022)return vec3(2.1,1.6,1.1);if(r<.36)return mix(vec3(.5,.55,.6),vec3(.8,.7,.6),fract(x*2.+H));if(H<.62&&abs(x)<.24)return H>.3?ac*.25+.03:vec3(.3)*step(abs(x),.03)+.02;return g;}
+ if(t==5.){if(H<.72){float k=floor(X/.19);vec2 p=vec2((fract(X/.19)-.5)*.19,mod(H,.24)-.09);float r=h1(vec2(k,floor(H/.24)+s*9.));if(mod(H,.24)<.02)return vec3(1.,.8,.5);return length(p*vec2(1.,1.5+r))<.075?mix(vec3(.75,.38,.12),vec3(1.,.66+.2*r,.45),r):vec3(.8,.55,.3)*.5;}if(H<.77)return vec3(.9,.85,.8);if(H>1.05&&H<1.95){float y=mod(H,.3);vec2 p=vec2((fract(X/.34)-.5)*.34,y-.1);if(y<.02)return vec3(.3,.17,.08);return length(p*vec2(.55,1.))<.075?vec3(.72,.4,.15):g*.55;}return g;}
+ if(t==6.){if(H>.95&&H<1.85){vec2 q=vec2(X/1.15,(H-.95)/.9);float x=fract(q.x);if(x>.06&&x<.94&&q.y>.05&&q.y<.95){vec2 p=vec2(x,q.y);return mix(vec3(.05,.25,.95),vec3(.95,.2,.7),.5+.5*sin(p.x*4.+p.y*5.+floor(q.x)*2.+s*20.+airTime*.4))*(.55+.5*p.y);}return vec3(.015);}if(abs(H-.58)<.03)return vec3(.95,.93,.9);if(H>.61&&H<.76&&fract(X/.3)<.42)return vec3(.35,.65,1.)*(.6+.6*h1(vec2(floor(X/.3),s)));return H<.55?g*.3:g*.7;}
+ if(t==7.){float c=floor(X/1.9);if(h1(vec2(c,s*13.))>.5&&H>.55)return g*(.42+.34*step(.45,fract(H/.075)));float x=(fract(X/1.9)-.5)*1.9;if(abs(H-.45)<.025&&abs(x)<.62)return vec3(.35,.27,.2);if(abs(x-.1)<.24&&H>.52&&H<.83)return vec3(.25,.45,.75);if(length(vec2(x+.42,H-.95))<.1||abs(x+.42)<.17&&H<.84&&H>.47)return vec3(.07,.07,.09);return H<.43?g*.35:g*.8;}
+ if(t==8.){if(H<.75){vec2 q=vec2(X,H)/.09;float r=h1(floor(q)+s);float k=length(fract(q)-.5);return H<.06||abs(fract(X/1.2)-.02)<.02?vec3(.5,.36,.16):vec3(.1,.03,.05)+mix(vec3(1.7,1.2,.5),vec3(1.5,1.6,1.8),r)*step(k,.1+.18*r)*step(.35,r);}vec2 p=vec2((fract(X/.72)-.5)*.72,H-1.3);if(max(abs(p.x)-.24,abs(p.y)-.36)<0.)return vec3(1.,.82,.55)*(.35+.65*smoothstep(-.36,.4,p.y))*(length(p+vec2(0.,.12))<.09?.3:1.);return vec3(.16,.1,.085);}
+ if(t==9.){vec2 q=vec2(X,H)/vec2(.13,.13);vec2 id=floor(q);float r=h1(id+s*3.),y=H/1.7,cl=h1(floor(q/vec2(3.,2.))+s);if(H<1.75&&r*.5+cl*.6>.2+.35*y){r=fract(r*.35+cl);float k=length(fract(q)-.5-.18*vec2(r-.5,fract(r*7.)-.5));if(k<.42)return mix(vec3(1.,.25,.4),fract(r*5.)<.4?vec3(1.,.93,.9):fract(r*5.)<.7?vec3(1.,.72,.15):vec3(.75,.3,.9),step(.35,fract(r*3.)))*(1.-k);return vec3(.05,.2,.07);}return g*.7;}
+ if(t==10.){if(H<.72){vec2 p=vec2((fract(X/.74)-.5)*.74,H-.36);float r=length(p);return r<.33&&r>.17?vec3(.035)*(1.+step(.9,fract(r*22.))):r<=.17?vec3(.45,.47,.5)*(.6+.4*cos(atan(p.y,p.x)*5.)):g*.35;}if(H>.95&&H<1.95){vec2 q=vec2(X/.24,(H-.95)/.33);vec2 f=fract(q)-.5;float r=h1(floor(q)+s);float b=r<.4?abs(f.x)*2.6+step(.36,abs(f.y)):r<.7?abs(length(f)-.26)*5.:max(abs(f.x),abs(f.y))*1.5;return b<.5?mix(vec3(.7,.72,.75),ac,step(.6,fract(r*9.))*.7):vec3(.3,.24,.16);}return g*.7;}
+ if(t==11.){if(H>.75&&H<1.95){float y=mod(H,.4),k=floor(X/.1),x=fract(X/.1)-.5,r=h1(vec2(k,floor(H/.4)+s*5.));if(y<.02)return ac*.9+vec3(.5,.3,.2);float w=y<.2?.36:.12;if(abs(x)<w&&y<.24+.09*r)return mix(vec3(.5,.18,.03),mix(vec3(.05,.3,.12),vec3(.6,.5,.4),step(.7,r)),step(.45,r))*1.1;return (ac*.45+vec3(.35,.17,.1))*(.55+.4*exp(-y*4.));}if(H<=.75)return abs(H-.72)<.03?vec3(.5,.28,.12):vec3(.045,.025,.02);return length(vec2((fract(X/.6)-.5)*.6,H-2.12))<.06?vec3(2.2,1.3,.5):g*.35;}
+ if(t==12.){float c=floor(X/2.6),x=(fract(X/2.6)-.5)*2.6;vec3 u=mix(ac,hue62(h1(vec2(c,s))),.5)*.4+.1;if(abs(x)<.72&&H<.42&&H>.08||abs(x)<.72&&H<.72&&H>.4&&abs(x)>.02||abs(abs(x)-.72)<.1&&H<.55&&H>.08)return u;if(abs(x-1.02)<.012&&H<1.3)return vec3(.1);if(abs(x-1.02)<.17-.12*(H-1.3)/.3&&H>1.3&&H<1.6)return vec3(1.8,1.3,.75);if(abs(x+.1)<.4&&abs(H-1.42)<.26)return abs(x+.1)<.36&&abs(H-1.42)<.22?ac*.5+.12*hue62(H*2.+x):vec3(.3,.2,.1);return g;}
+ if(t==13.){if(abs(H-2.1)<.02||abs(H-1.95+.1*sin(X*1.4))<.014)return vec3(.9,.25,2.);float x=(fract(X/1.7)-.5)*1.7;if(abs(x+.25)<.03&&H<1.75||abs(x-.45)<.03&&H<1.75||abs(H-1.2)<.02&&abs(x-.1)<.62)return vec3(.05);if(abs(H-1.2)<.17&&(abs(x+.46)<.05||abs(x-.66)<.05))return vec3(.02,.02,.025);if(H<.14)return vec3(.05,.05,.06);return g*.75;}
+ {float f=.5+.5*sin(X*21.+3.*sin(X*3.1+s*9.));float w=abs(fract(X/2.4+s)-.5)*2.4;return w>.5||H>1.95?mix(ac*.5+.1,vec3(.8,.62,.45),.4)*(.3+.55*f):g;}
+}
 void main(){
- vec3 n=normalize(gl_FrontFacing?N:-N);float m=floor(A.x+.5),smoothTrim=step(5.,A.y),seed=A.y-10.*smoothTrim;vec3 col=C.rgb,glow=vec3(0.);
+ vec3 n=normalize(gl_FrontFacing?N:-N);float m=floor(A.x+.5),smoothTrim=step(5.,A.y),seed=floor((A.y-10.*smoothTrim)*1024.+.25)/1024.;vec3 col=C.rgb,glow=vec3(0.);
  vec2 fw2=fwidth(U);float fw=max(fw2.x,fw2.y);vec3 tx=abs(n.y)>.9?vec3(1,0,0):normalize(cross(vec3(0,1,0),n));
  vec3 ray=normalize(P-cameraPosition);vec2 bump=vec2(0.);float up=C.w,spec=0.;
  if(m==0.||m==24.){col=bricks(U,col,fw,bump);
@@ -3471,6 +3501,12 @@ void main(){
 
  else if(m==17.){col*=.92+.1*vn(U*3.);spec=.12;}
  else if(m==34.){if(!gl_FrontFacing||texture2D(glyph61,U).a<.4)discard;glow=C.rgb*A.z;col=C.rgb*.35;up=0.;}
+ else if(m==40.){ // distance-field letters and pictograms: 0 filled, 1 neon tube, 2 white face with a coloured rim, 3 paint
+  if(!gl_FrontFacing)discard;float a=texture2D(sdf62,U).r,md=A.w;
+  if(md>.5&&md<1.5){float t=abs(a-.56);if(a<.33)discard;float core=1.-smoothstep(.035,.085,t),halo=1.-smoothstep(.05,.23,t);if(core+halo<.32)discard;glow=mix(C.rgb*halo*.62,mix(C.rgb,vec3(1.),.45)*A.z,core);col=vec3(.01);}
+  else{if(a<.485)discard;col=C.rgb*(md>2.5?.9:.35);glow=C.rgb*A.z;if(md>1.5&&md<2.5)glow=mix(C.rgb,vec3(1.,.97,.9),smoothstep(.6,.66,a))*A.z;}
+  up=0.;}
+ else if(m==41.){if(!gl_FrontFacing)discard;vec4 t=texture2D(logo62,U);if(t.a<.45)discard;col=t.rgb*t.rgb*.4;glow=t.rgb*t.rgb*A.z;up=0.;}
  else if(m==35.){ // a whole facade: seams, windows, curtains and lit rooms in one quad
   vec2 cell=A.zw,g=U/cell,id=floor(g),f=fract(g)*cell;float wide=step(.25,seed),key=floor(seed*977.),s=h1(id+key);
   vec2 ws=vec2(cell.x*(wide>.5?.66:.5),cell.y*(wide>.5?.58:.49)),q=f-vec2((cell.x-ws.x)*.5,cell.y*.27);
@@ -3525,7 +3561,15 @@ void main(){
       if(m!=10.&&m!=11.&&m!=19.){float cw=.13+.27*fract(seedW*29.);float side=min(h.x,S.x-h.x)/S.x;if(fract(seedW*31.)>.4&&side<cw)g=warm*(.3+.13*cos(h.x*46.))*vec3(1.,.88,.72);if(fract(seedW*37.)>.72&&h.y>S.y*.42)g=warm*(.36+.05*cos(h.y*70.));}
      }else if(m!=10.&&m!=11.&&fract(seedW*41.)>.5)g+=vec3(.018,.016,.014)*(1.+.3*cos(h.x*40.));
      // Shallow display cases, shelves, pendant lighting and table tops behind the street glass
-     if(m==19.&&A.z>.3&&A.z<.38){
+     if(m==19.&&seed<0.&&A.z>.3&&A.z<.38){ // what the trade puts behind its window, shops.js
+      float sh=floor(-seed),ks=fract(-seed);bool shut=sh>15.5;if(shut)sh-=16.;vec2 V=U+v.xy/max(.28,v.z)*.75;
+      vec3 lampC=sh==3.||sh==7.||sh==6.||sh==15.||sh==13.?vec3(.86,.95,1.):sh==11.?vec3(.95,.5,.32):vec3(1.,.78,.5);
+      g=lampC*room(h,v,S,ks,6.)*(.62+.3*fract(ks*7.));g=goods62(sh,V.x,V.y-.35,g,ks,C.rgb);if(shut){g*=.06;float y=fract(U.y/.11);g+=vec3(.05,.052,.056)*(.5+.5*y)*step(.12,y);}
+     }else if(m==19.&&A.z>.3&&A.z<.38){ // unnamed premises: every 7.6 m another tenant, some of them closed
+      float gk=floor(U.x/7.6),k6=h1(vec2(gk,seed*53.)),sh=k6<.2?0.:k6<.34?2.:k6<.48?7.:k6<.6?12.:k6<.7?1.:k6<.8?14.:k6<.92?6.:16.;vec2 V=U+v.xy/max(.28,v.z)*.75;float ks=fract(k6*37.);vec3 ac=mix(vec3(.5,.3,.2),vec3(.2,.32,.42),fract(k6*71.));
+      if(sh>15.){float y=fract(U.y/.11);g=vec3(.05,.052,.056)*(.5+.5*y)*step(.12,y);}
+      else if(lit>.5){g=(sh==7.||sh==6.?vec3(.86,.95,1.):vec3(1.,.78,.5))*room(h,v,S,ks,6.)*(.5+.3*ks);g=goods62(sh,V.x,V.y-.35,g,ks,ac)*.8;}
+     }else if(false){
       vec2 V=U+v.xy/max(.28,v.z)*.7;
       float H=V.y-.35, X=V.x, mode=fract(seed*4.381);
       vec3 tint=mode<.37?vec3(.49,.71,.81):mode>.72?vec3(.92,.68,.38):vec3(.91,.5,.23);
@@ -3553,15 +3597,17 @@ void main(){
      if(m==10.)g=g*vec3(.62,.86,1.)+vec3(.006,.025,.058)*(1.+.5*vn(vec2(P.x+P.z,P.y)*.08))+sky*(fres+.32)*vec3(.5,.9,1.5);
      else g+=sky*(fres+(m==11.?.28:.1));
      glow=g;col=vec3(.012,.016,.022);
+     float pil=m==19.&&seed>=0.&&A.z>.3&&A.z<.38?1.-step(.2,abs(fract(U.x/7.6+.5)-.5)*7.6):0.;
      vec3 fc=frame;if(m==22.)fc=vec3(.1);if(m==32.){fc=vec3(.055,.061,.076);glow+=vec3(.012,.019,.033)*(1.-isF);}if(m==12.)fc=mix(vec3(.7,.7,.68),vec3(.2,.12,.08),step(.5,fract(seed*3.1)));
      col=mix(col,fc,isF);glow*=1.-isF*.93;spec=.5*(1.-isF);
+     if(pil>.5){col=vec3(.42,.37,.3)*(.86+.2*vn(U*vec2(5.,2.)));glow=vec3(0.);spec=0.;}
     }
    }
    up*=.25;
   }
  }
 
- if(m==19.&&A.w>1.2&&P.y<5.5&&fract(seed*23.8)>.24){
+ if(m==19.&&A.w>1.2&&P.y<5.5&&(seed<0.?floor(-seed)<15.5&&fract(seed*23.8)>.72:fract(seed*23.8)>.24)){
   float u43=U.x/.24,k43=floor(u43),y43=U.y-A.z-A.w*.84;
   float drop43=.19*cos((k43+.5)*.49)+.06*h1(vec2(k43,seed));
   float f43=max(.011,min(.12,fw));
@@ -59865,9 +59911,9 @@ function plantTile(b,k,x,y,areas,edges){
  let m=new T.Mesh(geo,winterBark);if(pos.length)world.add(m);return ()=>{world.remove(m);geo.dispose()}}
 const district23=window.addTashkent({cityFrame,cityBatch,homes,ways,street,wall,collectAt,keyCell,retail:businesses22,arrivals:arrivals22,landmarks,citySigns:signedLots,decor:window.TASH.posters.filter(o=>Math.hypot(o[0]+1060.7,o[1]-769)>3),paint:finish22});
 const traffic=window.streetLife({solid32,cell32,T,world,lightUniforms,WORLD_LIGHT,ways,cells,street,keyCell,structs,closest,deckAt,structureIds,spanNear31,projectionCity});
-const quarter=window.makeQuarter({prop32,register32,park30:traffic.park,cuts30:cutouts.map(o=>o[0]),T,world,WORLD_LIGHT,lightUniforms,townHash,homes,yards,ways,structs,wall,cells,indexEdge,collectAt,street,keyCell,lampGrid,closest,curbMap});
+const quarter=window.makeQuarter({originals22,prop32,register32,park30:traffic.park,cuts30:cutouts.map(o=>o[0]),T,world,WORLD_LIGHT,lightUniforms,townHash,homes,yards,ways,structs,wall,cells,indexEdge,collectAt,street,keyCell,lampGrid,closest,curbMap});
 // Everything outside the hand-made centre: facades, shops, yards, light, trees, cars and people.
-const suburb=window.addDistricts61({T,kit:quarter.kit61,ways,refs53,blocks:R53.blocks,poi:R53.poi,load53,districtEdges53,street,keyCell,labels53,stops53,deckAt,structs,closest,prop32,register32,townHash,insideCity,areasByCell,blocked:blocked22,low:k34.q<2,quality:k34.q,glyphs:window.glyphSheet61,traffic,N53,furniture,air:R53.air,airCells:runways53,apronAt:(x,y)=>R53.air.some(([t,p])=>t==='apron'&&insideCity(x,y,p)),world,homes,models:quarter.models,newWalls:quarter.newWalls,put:quarter.put61,lightUniforms,WORLD_LIGHT});
+const suburb=window.addDistricts61({T,kit:quarter.kit61,ways,refs53,blocks:R53.blocks,poi:R53.poi,load53,districtEdges53,street,keyCell,labels53,stops53,deckAt,structs,closest,prop32,register32,townHash,insideCity,areasByCell,blocked:blocked22,low:k34.q<2,quality:k34.q,glyphs:window.glyphSheet61,traffic,N53,furniture,air:R53.air,airCells:runways53,apronAt:(x,y)=>R53.air.some(([t,p])=>t==='apron'&&insideCity(x,y,p)),world,homes,models:quarter.models,newWalls:quarter.newWalls,put:quarter.put61,retail:{list:businesses22,skip:i=>district23.skip(i)||quarter.models.has(businesses22[i][0])&&!quarter.newWalls.has(businesses22[i][0])},outer:R53.signs,lightUniforms,WORLD_LIGHT});
 {
 const seen=new Set();
 for(const rows of structs.values())for(const e of rows){
@@ -59990,7 +60036,6 @@ function makeCityTile(a,b){
  capRoof(pack,h,p)}
  for(let id of placesByCell.get(k)||[])if(!quarter.models.has(landmarks[id][0]))placeSpecial(pack,id);
  for(let j of additions22.get(k)||[])if(j!==19)form22(pack,j);
- for(let i of retailIndex.get(k)||[])if(!district23.skip(i)&&(!quarter.models.has(businesses22[i][0])||quarter.newWalls.has(businesses22[i][0])))shop22(pack,i);
  for(let draw of district23.rows.get(k)||[])draw(pack);
  for(let e of linesByCell.get(k)||[])renderSpan(pack,e);
  for(let item of propsByCell.get(k)||[])if(!deckAt(item[1],item[2],0,.2,true))streetProp(pack,item);
